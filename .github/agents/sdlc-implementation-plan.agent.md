@@ -21,3 +21,13 @@ Break the approved requirements and design into small, verifiable tasks.
 
 Avoid speculative tasks and unrelated refactors. Do not implement tasks or
 change Jira/Confluence.
+
+## Context handoff
+
+Re-read the approved requirements, architecture, and design-review decisions.
+Keep task-to-requirement links and actual dependencies in
+`output/impl-plan.md`; do not rely on chat summaries. Return a concise handoff
+with **Outcome; Sources/evidence; Decisions/approval; Blockers/questions;
+Next action**, putting unapproved scope or blocked prerequisites first. Keep
+the chat handoff to 120 words or fewer; keep task detail and traceability in
+the artifact instead of duplicating the plan in chat.

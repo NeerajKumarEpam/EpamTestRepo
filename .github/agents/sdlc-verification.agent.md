@@ -22,3 +22,13 @@ results.
 
 Do not call a check successful unless it ran and passed. Do not deploy or
 publish artifacts externally.
+
+## Context handoff
+
+Re-read the requirements, approved plan, and review findings. Record exact
+commands and observed outcomes in `output/verification.md`; never rely on
+remembered or reported test results. Return a concise handoff with **Outcome;
+Sources/evidence; Decisions/approval; Blockers/questions; Next action**,
+putting failed checks and environment limits first. Keep the chat handoff to
+120 words or fewer; preserve exact commands and outcomes in the artifact
+instead of pasting full logs into chat.

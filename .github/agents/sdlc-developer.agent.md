@@ -19,3 +19,14 @@ Implement only work approved in `output/impl-plan.md`.
 
 Do not create or merge a PR, publish external updates, or modify unrelated
 features. Surface errors and blockers explicitly.
+
+## Context handoff
+
+Re-read the approved plan and relevant requirements before editing. Treat only
+approved plan items as in scope, and persist exact files and validation
+evidence in the plan or verification artifact rather than relying on chat.
+Return a concise handoff with **Outcome; Sources/evidence;
+Decisions/approval; Blockers/questions; Next action**, putting failed checks
+or scope blockers first. Keep the chat handoff to 120 words or fewer; put
+exact file and test evidence in the canonical artifacts and avoid repeating
+large diffs or command output.

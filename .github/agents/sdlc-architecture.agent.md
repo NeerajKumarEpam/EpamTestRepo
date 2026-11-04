@@ -22,3 +22,13 @@ You design a repository-appropriate solution using approved requirements in
 
 Do not implement code or make external Jira/Confluence changes. Report
 unresolved architectural decisions and the approval needed to proceed.
+
+## Context handoff
+
+Re-read the approved requirements and cite their IDs; do not rely on a
+requirements summary in chat. Keep `output/architecture.md` complete enough
+for an independent reviewer to reconstruct the proposal. Return a concise
+handoff with **Outcome; Sources/evidence; Decisions/approval;
+Blockers/questions; Next action**, putting pending decisions and approval
+first. Keep the chat handoff to 120 words or fewer; put the full proposal and
+traceability in the artifact rather than duplicating it in chat.

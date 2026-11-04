@@ -1,73 +1,74 @@
-# Requirements: Automated Documentation Sync with Copilot SDLC Agents
+# Requirements: Repository-local Copilot SDLC workflow
 
-## Source
+## Status and source evidence
 
-- Story: [COD-15](https://neerajkumarepam.atlassian.net/browse/COD-15)
-- Parent epic: [COD-1](https://neerajkumarepam.atlassian.net/browse/COD-1)
-- Related documentation task: [COD-14](https://neerajkumarepam.atlassian.net/browse/COD-14)
-- Confluence context: [Epam space](https://neerajkumarepam.atlassian.net/wiki/spaces/Epam/overview)
-- Repository: `NeerajKumarEpam/EpamTestRepo`
-- Source checked: 2026-10-19
+- **Phase:** Requirements, revised architecture, and implementation plan approved; implementation, review, verification, and local release-document preparation complete.
+- **Approval:** User approved requirements, revised architecture, and implementation plan on 2026-11-03.
+- **Primary source:** [Jira COD-15](https://neerajkumarepam.atlassian.net/browse/COD-15).
+- **Parent:** [Jira COD-1](https://neerajkumarepam.atlassian.net/browse/COD-1).
+- **Related Confluence context:** [Technical-App-Manifest-v1](https://neerajkumarepam.atlassian.net/wiki/spaces/Epam/pages/2064385/Technical-App-Manifest-v1),
+  read-only retrieved. It is a manifest template with placeholder fields and
+  contributes no additional acceptance criteria.
+- **Source verification (2026-11-04):** COD-15 and the Confluence page were
+  retrieved read-only through Atlassian MCP. Requirements below trace to the
+  Jira story and acceptance criteria; no criteria were inferred from the
+  Confluence template. The Jira story remains To Do; this workflow did not
+  update its status.
 
 ## Goal
 
-As a product and engineering team, we want GitHub Copilot agents to guide the
-full SDLC for a selected user story, so lifecycle artifacts remain complete,
-traceable, and subject to human approval.
+Establish a repository-local GitHub Copilot SDLC workflow for the selected
+story, with traceable lifecycle artifacts and explicit human approval gates.
 
 ## Functional requirements
 
-| ID | Requirement | Source |
+| ID | Requirement | Traceability / evidence |
 | --- | --- | --- |
-| FR-1 | The workflow accepts an identified Jira issue, Confluence page, or local user-story document as the source of truth. | COD-15 |
-| FR-2 | The requirements stage captures functional and non-functional requirements, source links, assumptions, open questions, constraints, and out-of-scope items. | COD-15 |
-| FR-3 | Dedicated agents cover requirements, architecture, design review, implementation planning, development, code review, verification, and PR preparation. | COD-15; capstone request |
-| FR-4 | A coordinating agent guides the stages in dependency order and records the required artifacts under `output/`. | COD-15; capstone request |
-| FR-5 | Human approval is required before finalizing architecture/design decisions, starting implementation, and creating or merging a PR. | COD-15; capstone request |
-| FR-6 | The design-review stage records risks, gaps, findings, and agreed decisions before production implementation. | COD-15; capstone request |
-| FR-7 | The implementation stage changes only approved scope and follows existing repository patterns. | COD-15 |
-| FR-8 | The code-review stage checks correctness, security, error handling, test coverage, clarity, DRY, and dependency safety. | Capstone request |
-| FR-9 | Verification reports real unit/integration/e2e/build results and checks required final-document sections. | COD-15; capstone request |
-| FR-10 | PR preparation includes Summary, Changes Made, Test Evidence, Known Limitations, and Reviewer Checklist. | Capstone request |
-| FR-11 | The workflow preserves traceability from source story through requirements, design, implementation, tests, and PR description. | COD-1; COD-15 |
+| FR-1 | Consume an explicitly identified Jira, Confluence, or local Word user-story source. | COD-15 scope. |
+| FR-2 | Provide repository-local Copilot agents for each SDLC stage and a coordinating orchestrator. | COD-15 acceptance criterion 1. |
+| FR-3 | Store `requirements.md`, `architecture.md`, `design-review.md`, `impl-plan.md`, `code-review.md`, `verification.md`, `changelog.md`, and `pr-description.md` under `output/`. | COD-15 acceptance criterion 2. |
+| FR-4 | Requirements must include functional and non-functional criteria, source links, assumptions, and open questions. | COD-15 acceptance criterion 3. |
+| FR-5 | Enforce human approval gates before architecture/design decisions, implementation, and PR creation or merge. | COD-15 acceptance criterion 3; PR creation/merge also criterion 6. |
+| FR-6 | Include shared Copilot instructions, an `agentic-sdlc` skill, and a safe lifecycle hook. | COD-15 acceptance criterion 4. The source does not specify behavior; the user selected a reminder-only hook in architecture on 2026-11-03. |
+| FR-7 | Follow the approved plan and existing application patterns. | COD-15 acceptance criterion 5. |
+| FR-8 | Report real test evidence and never fabricate success. | COD-15 acceptance criterion 5. |
+| FR-9 | Include Summary, Changes Made, Test Evidence, Known Limitations, and Reviewer Checklist in PR preparation. | COD-15 acceptance criterion 6. |
+| FR-10 | Require explicit human instruction before PR creation or merge. | COD-15 acceptance criterion 6. |
 
-## Non-functional requirements
+## Non-functional requirements and constraints
 
-| ID | Requirement |
-| --- | --- |
-| NFR-1 | Project customizations use supported GitHub Copilot locations and valid frontmatter/hook configuration. |
-| NFR-2 | Agents must not fabricate source details, approvals, test results, external updates, or deployment outcomes. |
-| NFR-3 | Credentials, tokens, and authorization headers must not be included in output artifacts or logs. |
-| NFR-4 | Hooks remain short, deterministic, local, and free of external side effects. |
-| NFR-5 | Agent tools follow least privilege; review-only roles must not edit implementation files. |
-| NFR-6 | The workflow does not change Task Tracker Lite runtime behavior unless a separately approved story requires it. |
-| NFR-7 | Artifacts clearly distinguish proposals, confirmed decisions, approvals, blockers, and limitations. |
+| ID | Requirement | Traceability / evidence |
+| --- | --- | --- |
+| NFR-1 | Do not change Task Tracker Lite runtime behavior. | COD-15 out-of-scope statement. |
+| NFR-2 | Do not automatically publish to Jira or Confluence. | COD-15 out-of-scope statement. |
+| NFR-3 | Preserve human approval boundaries; no PR creation or merge without explicit instruction. | COD-15 acceptance criteria 3 and 6. |
+| NFR-4 | Report only real test evidence; do not fabricate success. | COD-15 acceptance criterion 5. |
 
-## Approval gates
+## Assumptions (not approvals)
 
-1. Confirm requirements and resolve material open questions.
-2. Approve architecture and design decisions before implementation.
-3. Approve the dependency-ordered implementation plan before development.
-4. Review actual code-review and verification evidence before PR preparation.
-5. Explicitly request PR creation or merge; neither action is automatic.
+- The project-local Copilot workflow configuration is the intended scope;
+  Task Tracker Lite runtime behavior is explicitly excluded by COD-15.
+- The Confluence page is a manifest template and contributes no additional
+  criteria; its retrieved content contains placeholders rather than project
+  values.
 
-## Assumptions
+## Out of scope
 
-- The project-level Copilot workflow is the feature in scope; no application
-  runtime behavior is being changed.
-- Jira/Confluence integrations may not be available in every Copilot
-  environment. If a source cannot be retrieved, the agent asks for content
-  rather than guessing.
-- The current capstone has a single seed story, COD-15; future work may supply
-  another story as input.
+- Changes to Task Tracker Lite runtime behavior.
+- Automatic Jira or Confluence publishing.
+- Any merge without explicit human approval.
+- Treating the unfilled Confluence template as a source of additional criteria.
 
-## Open questions
+## Open questions / blockers
 
-- None identified for repository-local Copilot workflow scaffolding. Product
-  approval of this requirements baseline is still required before architecture
-  is treated as approved.
+- The safe-hook behavior question is resolved as an architecture decision:
+  the user selected a static SessionStart reminder only, with no checks,
+  file/network access, mutation, or blocking (2026-11-03).
+- The implementation plan is approved; implementation is limited to its listed
+  scope.
 
-## Approval status
+## Approval
 
-**Pending human approval.** Copilot has captured the available story and
-acceptance criteria; this is not product-owner sign-off.
+**Requirements, revised architecture, and implementation plan approved by the
+user on 2026-11-03.** The source is verified. Implementation remains limited
+to the approved plan.

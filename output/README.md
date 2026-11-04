@@ -1,9 +1,11 @@
 # Agentic SDLC Artifacts
 
-These files are the lifecycle record for the Automated Documentation Sync
+These files are the completed lifecycle record for the Automated Documentation Sync
 capstone. The seed story is
 [COD-15](https://neerajkumarepam.atlassian.net/browse/COD-15), linked to
 [epic COD-1](https://neerajkumarepam.atlassian.net/browse/COD-1).
+External tool setup for fetching the story and preparing a PR is described in
+the [GitHub Copilot MCP connection guide](../.github/skills/agentic-sdlc/references/tool-connections.md).
 
 | Phase | Artifact | Purpose |
 | --- | --- | --- |
@@ -18,5 +20,6 @@ capstone. The seed story is
 
 Agent analysis is not approval. Each artifact records approval status, and
 the workflow pauses at the gates described in the requirements and skill.
-Update verification and PR evidence after implementation checks; do not
-present this initial setup as deployed or merged.
+Implementation, review, verification, and local PR-document preparation are
+complete. Verification documents actual checks and limitations; no PR was
+created, pushed, or merged.

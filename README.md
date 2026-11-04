@@ -185,6 +185,9 @@ Automated Documentation Sync capstone:
   project guidance.
 - `.github/hooks/` adds a session-start reminder that points agents to the
   workflow and its artifacts.
+- `.vscode/mcp.json` registers the official Atlassian and GitHub remote MCP
+  endpoints; users authorize each service through its OAuth flow. See the
+  [tool connection guide](.github/skills/agentic-sdlc/references/tool-connections.md).
 - `output/` stores the requirements, architecture, review, implementation plan,
   code review, verification evidence, changelog, and PR description.
 
