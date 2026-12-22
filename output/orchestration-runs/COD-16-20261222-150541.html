@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agentic SDLC Run COD-16-20261222-150541</title>
+  <style>
+    body{margin:0;font-family:Segoe UI,Arial,sans-serif;background:#f5f7fb;color:#1f2937}
+    header{background:linear-gradient(135deg,#991b1b,#f97316);color:white;padding:32px}
+    main{padding:24px;max-width:1180px;margin:auto}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+    .card{background:white;border-radius:14px;padding:18px;box-shadow:0 6px 18px #1f29371a;border:1px solid #e5e7eb}
+    .tag{display:inline-block;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700;background:#fee2e2;color:#991b1b}
+    .muted{background:#f3f4f6;color:#4b5563}.ok{background:#dcfce7;color:#166534}.warn{background:#fef3c7;color:#92400e}
+    h1,h2{margin-top:0}.small{color:#6b7280;font-size:13px}
+    a{color:#1d4ed8}.pipe text{font-size:12px;fill:#111827;font-weight:600}
+    ul{padding-left:18px} code{background:#f3f4f6;padding:2px 4px;border-radius:4px}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="tag">Blocked at Requirements</div>
+    <h1>COD-16 Agentic SDLC Orchestration</h1>
+    <p>Run ID: <strong>COD-16-20261222-150541</strong> · Source: Jira COD-16 under COD-1 · Status: source access blocker</p>
+  </header>
+  <main>
+    <section class="grid">
+      <div class="card"><h2>Hero Summary</h2><p>Workflow initialized correctly, then paused because canonical Jira COD-16 content could not be retrieved in this API session.</p></div>
+      <div class="card"><h2>Source & Approval</h2><p><span class="tag">No source facts extracted</span></p><p class="small">No requirements, acceptance criteria, COD-1 parent relationship, or approvals were inferred.</p></div>
+      <div class="card"><h2>Current Phase</h2><p>Requirements discovery blocked.</p><p class="small">The first routine human gate after <code>output/impl-plan.md</code> was not reached.</p></div>
+    </section>
+    <section class="card">
+      <h2>Pipeline</h2>
+      <svg class="pipe" width="100%" height="100" viewBox="0 0 900 100" role="img" aria-label="SDLC pipeline">
+        <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#64748b"/></marker></defs>
+        <g stroke-width="2"><rect x="10" y="25" width="125" height="45" rx="12" fill="#fee2e2" stroke="#dc2626"/><rect x="160" y="25" width="125" height="45" rx="12" fill="#f3f4f6" stroke="#9ca3af"/><rect x="310" y="25" width="125" height="45" rx="12" fill="#f3f4f6" stroke="#9ca3af"/><rect x="460" y="25" width="125" height="45" rx="12" fill="#f3f4f6" stroke="#9ca3af"/><rect x="610" y="25" width="125" height="45" rx="12" fill="#f3f4f6" stroke="#9ca3af"/><rect x="760" y="25" width="125" height="45" rx="12" fill="#f3f4f6" stroke="#9ca3af"/></g>
+        <g stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"><line x1="135" y1="48" x2="158" y2="48"/><line x1="285" y1="48" x2="308" y2="48"/><line x1="435" y1="48" x2="458" y2="48"/><line x1="585" y1="48" x2="608" y2="48"/><line x1="735" y1="48" x2="758" y2="48"/></g>
+        <text x="24" y="53">Reqs Blocked</text><text x="185" y="53">Architecture</text><text x="329" y="53">Design Review</text><text x="486" y="53">Plan Gate</text><text x="640" y="53">Build/Test</text><text x="790" y="53">PR Gate</text>
+      </svg>
+    </section>
+    <section class="grid">
+      <div class="card"><h2>Agent Cards</h2><ul><li><strong>sdlc-requirements:</strong> verified repository workflow docs and stopped because Atlassian Jira read tooling was unavailable; wrote blocked requirements artifact.</li></ul></div>
+      <div class="card"><h2>Handoffs</h2><ul><li><strong>To user:</strong> provide readable COD-16 content or enable Atlassian MCP read access; then requirements extraction can resume.</li><li><strong>To architecture:</strong> not sent; no confirmed requirements exist.</li></ul></div>
+      <div class="card"><h2>Supporting Parties</h2><ul><li>Session state: <code>.github/session/active-session.json</code></li><li>Runtime log: <code>.github/session/runs/COD-16-20261222-150541.jsonl</code></li><li>Specialist collateral: <code>COD-16-20261222-150705</code> artifacts</li><li>External writes: not performed</li></ul></div>
+      <div class="card"><h2>Artifact Map</h2><ul><li><a href="../requirements.md">requirements.md</a> — blocked source access</li><li><a href="../architecture.md">architecture.md</a> — not updated for COD-16</li><li><a href="../design-review.md">design-review.md</a> — not updated for COD-16</li><li><a href="../impl-plan.md">impl-plan.md</a> — not created for COD-16</li></ul></div>
+      <div class="card"><h2>Decisions & Blockers</h2><ul><li>Decision: do not infer Jira facts from issue key, prior artifacts, or chat.</li><li>Blocker: no Atlassian source-reading tool exposed.</li><li>Approval: no plan approval requested or granted.</li></ul></div>
+      <div class="card"><h2>Validation Evidence</h2><ul><li>Workflow/session instructions read before first specialist.</li><li><code>output/requirements.md</code> records no extracted requirements.</li><li>No commits, pushes, PRs, Jira/Confluence writes, deployments, or external writes performed.</li></ul></div>
+    </section>
+  </main>
+</body>
+</html>

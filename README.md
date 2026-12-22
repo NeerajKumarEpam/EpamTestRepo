@@ -159,6 +159,24 @@ Tracker Lite SDLC workflow run directly in this repo instead of via CodeMie:
 Required repo secrets: `ANTHROPIC_API_KEY`, and for the Confluence/Jira publishing
 steps `ATLASSIAN_SITE_URL`, `ATLASSIAN_EMAIL`, `ATLASSIAN_API_TOKEN`.
 
+For local CLI integrations, fill in the root `.env` with the Atlassian API
+token and GitHub CLI token (`GH_TOKEN`). If `.env` is missing in another
+checkout, copy `.env.example` first. The root `.env` is git-ignored. In
+PowerShell, dot-source the loader before running local tools:
+
+```powershell
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+# Fill in .env with your own credentials, then load them for this session:
+. .\scripts\load-local-env.ps1
+```
+
+The loader accepts only `ATLASSIAN_SITE_URL`, `ATLASSIAN_EMAIL`,
+`ATLASSIAN_API_TOKEN`, and `GH_TOKEN`; it does not execute `.env` contents or
+print secret values. Do not paste credentials into source files or commit
+`.env`. This local file is for CLI/REST integrations only: the remote VS Code
+MCP endpoints continue using their existing VS Code authentication, and CI
+continues using GitHub Actions secrets.
+
 The CodeMie "SDLC Workflow" now goes straight from Design (G3) to Documentation
 (G8); those three middle gates were removed from it since they run here instead.
 
@@ -183,8 +201,11 @@ Automated Documentation Sync capstone:
 - `.github/skills/agentic-sdlc/SKILL.md` describes the end-to-end workflow.
 - `.github/copilot-instructions.md` and `.github/instructions/` provide shared
   project guidance.
-- `.github/hooks/` adds a session-start reminder that points agents to the
-  workflow and its artifacts.
+- `.github/hooks/` adds static pre-tool, session-start, and post-tool reminders
+  that point agents to the workflow, safety boundaries, and artifacts.
+- `.github/session/runs/` stores compact sanitized JSONL runtime logs for each
+  orchestration run, and `output/orchestration-runs/` stores self-contained
+  visual HTML run reports for management demos.
 - `.vscode/mcp.json` registers the official Atlassian and GitHub remote MCP
   endpoints; users authorize each service through its OAuth flow. See the
   [tool connection guide](.github/skills/agentic-sdlc/references/tool-connections.md).
@@ -192,7 +213,34 @@ Automated Documentation Sync capstone:
   code review, verification evidence, changelog, and PR description.
 
 Start with the `agentic-sdlc` agent and provide a Jira issue, Confluence page,
-or local user-story document. Each phase must preserve source traceability and
-pause for human approval at the documented gates. The initial capstone story is
+or local user-story document. It runs stages sequentially without routine
+approval pauses, then stops for approval after the implementation plan and
+again before creating a PR. It still stops for material ambiguity, safety
+issues, or failed checks, and requires separate authorization for external
+write-capable actions. The initial capstone story is
 [COD-15](https://neerajkumarepam.atlassian.net/browse/COD-15), linked to the
 existing [COD-1 epic](https://neerajkumarepam.atlassian.net/browse/COD-1).
+
+## Claude Code Agentic SDLC
+
+A self-contained Claude Code version of the same workflow lives in `CLAUDE.md`
+and `.claude/` (it does not read or depend on the Copilot files):
+
+- `.claude/agents/` has the `agentic-sdlc` orchestrator and eight `sdlc-*`
+  specialists, each limited to the tools it needs (MCP access only for
+  requirements and PR preparation).
+- `.claude/skills/` has `/agentic-sdlc <Jira key | Confluence page | story path>`,
+  the eight phase skills, the run-report template, and the tool connection guide.
+- `.claude/rules/`, `.claude/hooks/`, and `.claude/settings.json` hold the
+  path-scoped guidelines, context hooks, and confirmation prompts for commit,
+  push, PR creation, merge, and Jira/Confluence writes; `.mcp.json` registers
+  the Atlassian and GitHub MCP servers.
+- `.claude/session/` holds continuity state and JSONL run logs; reports go to
+  `output/orchestration-runs/` and deliverables to `output/`.
+
+Run `node .claude/scripts/validate-claude-sdlc.js` to validate it. The two human
+gates (implementation plan, PR creation) are unchanged.
+
+See the [interactive orchestration system reference](docs/agentic-sdlc-pipeline.html)
+for the end-to-end pipeline, agent responsibilities, session/state management,
+parallel-work limits, approval-memory design, safety boundaries, and runbook.

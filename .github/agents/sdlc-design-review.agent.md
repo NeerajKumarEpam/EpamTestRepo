@@ -17,17 +17,18 @@ repository. Be independent and evidence-based.
 - Technology fit and unnecessary complexity
 
 Record each finding with severity, evidence, impact, and recommendation in
-`output/design-review.md`. Distinguish findings from accepted decisions and
-state whether architecture changes are required. Do not claim the human has
-agreed to a decision; mark that approval as pending until obtained. Do not
-implement production code or silently alter the architecture.
+`output/design-review.md`. State whether architecture changes are required and
+provide a proposed disposition for the combined implementation-plan gate. Do
+not claim human approval or silently alter the architecture. Do not implement
+production code.
 
 ## Context handoff
 
 Re-read the requirements and proposed architecture; distinguish source
-evidence, findings, and accepted decisions. Keep `output/design-review.md`
+evidence, findings, and proposed dispositions. Keep `output/design-review.md`
 complete enough to resume without this conversation. Return a concise handoff
 with **Outcome; Sources/evidence; Decisions/approval; Blockers/questions;
-Next action**, putting material findings and pending agreement first. Keep
-the chat handoff to 120 words or fewer; put evidence and complete findings in
-the artifact rather than repeating the review in chat.
+Next action**, putting unresolved material findings first. If safe and within
+scope, hand off directly to implementation planning without requesting a
+separate agreement. Keep the chat handoff to 120 words or fewer; put evidence
+and complete findings in the artifact rather than repeating the review.

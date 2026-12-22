@@ -2,6 +2,7 @@
 import React, { useEffect, useMemo, useState } from 'react'
 
 const statuses = ['All', 'Todo', 'In Progress', 'Done']
+const priorities = ['Low', 'Medium', 'High']
 
 function formatDateTime(s) {
   if (!s) return ''
@@ -25,20 +26,22 @@ export default function App() {
 
   const [q, setQ] = useState('')
   const [status, setStatus] = useState('All')
+  const [priority, setPriority] = useState('All')
   const [sortBy, setSortBy] = useState('createdAt')
   const [sortDir, setSortDir] = useState('desc')
 
   const [editing, setEditing] = useState(null) // task or null
-  const [form, setForm] = useState({ title: '', description: '', status: 'Todo', dueDate: '' })
+  const [form, setForm] = useState({ title: '', description: '', status: 'Todo', priority: 'Medium', dueDate: '' })
 
   const queryString = useMemo(() => {
     const p = new URLSearchParams()
     if (q) p.set('q', q)
     if (status) p.set('status', status)
+    if (priority) p.set('priority', priority)
     p.set('sortBy', sortBy)
     p.set('sortDir', sortDir)
     return p.toString()
-  }, [q, status, sortBy, sortDir])
+  }, [q, status, priority, sortBy, sortDir])
 
   async function fetchTasks() {
     setLoading(true)
@@ -62,7 +65,7 @@ export default function App() {
 
   function startCreate() {
     setEditing(null)
-    setForm({ title: '', description: '', status: 'Todo', dueDate: '' })
+    setForm({ title: '', description: '', status: 'Todo', priority: 'Medium', dueDate: '' })
   }
 
   function startEdit(task) {
@@ -71,6 +74,7 @@ export default function App() {
       title: task.title || '',
       description: task.description || '',
       status: task.status || 'Todo',
+      priority: task.priority || 'Medium',
       dueDate: task.dueDate ? task.dueDate.slice(0, 10) : ''
     })
   }
@@ -86,6 +90,7 @@ export default function App() {
       title: form.title.trim(),
       description: form.description,
       status: form.status,
+      priority: form.priority,
       dueDate: form.dueDate ? new Date(form.dueDate).toISOString() : null
     }
 
@@ -130,10 +135,13 @@ export default function App() {
         <button aria-label="New task" onClick={startCreate}>+ New Task</button>
       </header>
 
-      <section style={{ marginTop: 12, display: 'grid', gridTemplateColumns: '1fr 220px 220px 140px', gap: 8 }}>
+      <section style={{ marginTop: 12, display: 'grid', gridTemplateColumns: '1fr 180px 180px 180px 140px', gap: 8 }}>
         <input aria-label="Search" placeholder="Search..." value={q} onChange={e => setQ(e.target.value)} />
         <select aria-label="Status filter" value={status} onChange={e => setStatus(e.target.value)}>
           {statuses.map(s => <option key={s} value={s}>{s}</option>)}
+        </select>
+        <select aria-label="Priority filter" value={priority} onChange={e => setPriority(e.target.value)}>
+          {['All', ...priorities].map(p => <option key={p} value={p}>{p}</option>)}
         </select>
         <select aria-label="Sort by" value={sortBy} onChange={e => setSortBy(e.target.value)}>
           <option value="createdAt">Created</option>
@@ -170,6 +178,14 @@ export default function App() {
           </div>
           <div>
             <label>
+              Priority<br />
+              <select aria-label="Priority" value={form.priority} onChange={e => setForm({ ...form, priority: e.target.value })}>
+                {priorities.map(p => <option key={p} value={p}>{p}</option>)}
+              </select>
+            </label>
+          </div>
+          <div>
+            <label>
               Due date<br />
               <input aria-label="Due date" type="date" value={form.dueDate} onChange={e => setForm({ ...form, dueDate: e.target.value })} />
             </label>
@@ -198,6 +214,7 @@ export default function App() {
               <tr>
                 <th align="left">Title</th>
                 <th align="left">Status</th>
+                <th align="left">Priority</th>
                 <th align="left">Due</th>
                 <th align="left">Created</th>
                 <th align="left">Actions</th>
@@ -210,6 +227,7 @@ export default function App() {
                   <tr key={t.id} style={{ borderTop: '1px solid #eee', background: overdue ? '#fff3f3' : 'transparent' }}>
                     <td>{t.title}</td>
                     <td>{t.status}</td>
+                    <td>{t.priority}</td>
                     <td>{t.dueDate ? new Date(t.dueDate).toLocaleDateString() : '-'}</td>
                     <td>{formatDateTime(t.createdAt)}</td>
                     <td>

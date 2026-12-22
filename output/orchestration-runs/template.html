@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agentic SDLC Run Report</title>
+  <style>
+    :root {
+      --ink: #172338;
+      --muted: #526179;
+      --line: #cbd6e5;
+      --paper: #f4f7fb;
+      --card: #fff;
+      --blue: #165dba;
+      --green: #18764b;
+      --amber: #8d5a00;
+      --red: #b42318;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font: 15px/1.55 "Segoe UI", Arial, sans-serif;
+    }
+
+    .page {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 36px 0 56px;
+    }
+
+    .hero,
+    .card,
+    .panel {
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: var(--card);
+      box-shadow: 0 12px 30px rgb(23 35 56 / 8%);
+    }
+
+    .hero {
+      padding: 30px;
+      background: linear-gradient(125deg, #102d54, #1765af);
+      color: #fff;
+    }
+
+    .hero p {
+      max-width: 780px;
+      color: #e5f1ff;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .chip {
+      border-radius: 999px;
+      padding: 6px 12px;
+      background: rgb(255 255 255 / 16%);
+      font-weight: 700;
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin-top: 0;
+    }
+
+    h1 {
+      margin-bottom: 10px;
+      font-size: clamp(2rem, 5vw, 3rem);
+      line-height: 1.1;
+    }
+
+    h2 {
+      margin: 32px 0 12px;
+      font-size: 1.55rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+    }
+
+    .card,
+    .panel {
+      padding: 18px;
+    }
+
+    .label {
+      color: var(--muted);
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .agent {
+      border-top: 5px solid var(--blue);
+    }
+
+    .support {
+      border-top: 5px solid var(--green);
+    }
+
+    .gate {
+      border-top: 5px solid var(--amber);
+    }
+
+    .blocked {
+      border-top: 5px solid var(--red);
+    }
+
+    .diagram {
+      overflow: hidden;
+      padding: 0;
+    }
+
+    svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      padding: 12px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      overflow: hidden;
+      border-radius: 12px;
+      background: var(--card);
+    }
+
+    th,
+    td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: #e9f2ff;
+    }
+
+    a {
+      color: var(--blue);
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="hero">
+      <p class="label">Agentic SDLC orchestration run</p>
+      <h1><!-- Source key and short title --></h1>
+      <p><!-- One-sentence outcome/status summary. --></p>
+      <div class="chips">
+        <span class="chip">Run ID: <!-- run-id --></span>
+        <span class="chip">Source: <!-- jira/confluence/local --></span>
+        <span class="chip">Phase: <!-- current/final phase --></span>
+        <span class="chip">Approval: <!-- approved/pending/not requested --></span>
+      </div>
+    </section>
+
+    <h2>Visual flow</h2>
+    <section class="panel diagram" aria-label="Orchestration pipeline diagram">
+      <svg viewBox="0 0 1040 260" role="img" aria-labelledby="flow-title">
+        <title id="flow-title">Agentic SDLC orchestration flow</title>
+        <defs>
+          <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#526179"></path>
+          </marker>
+        </defs>
+        <g fill="#fff" stroke="#b9c9dd" stroke-width="2">
+          <rect x="20" y="40" width="150" height="74" rx="16"></rect>
+          <rect x="220" y="40" width="150" height="74" rx="16"></rect>
+          <rect x="420" y="40" width="150" height="74" rx="16"></rect>
+          <rect x="620" y="40" width="150" height="74" rx="16"></rect>
+          <rect x="820" y="40" width="150" height="74" rx="16"></rect>
+          <rect x="220" y="164" width="150" height="58" rx="16" fill="#fff7e6" stroke="#e2bc66"></rect>
+          <rect x="620" y="164" width="150" height="58" rx="16" fill="#fff7e6" stroke="#e2bc66"></rect>
+        </g>
+        <g stroke="#526179" stroke-width="2.4" marker-end="url(#arrow)">
+          <path d="M170 77 H212"></path>
+          <path d="M370 77 H412"></path>
+          <path d="M570 77 H612"></path>
+          <path d="M770 77 H812"></path>
+          <path d="M295 114 V154"></path>
+          <path d="M695 114 V154"></path>
+        </g>
+        <g font-family="Segoe UI, Arial" text-anchor="middle">
+          <text x="95" y="73" font-weight="800">Source</text>
+          <text x="95" y="96" fill="#526179" font-size="13">Jira / doc</text>
+          <text x="295" y="73" font-weight="800">Requirements</text>
+          <text x="295" y="96" fill="#526179" font-size="13">facts + IDs</text>
+          <text x="495" y="73" font-weight="800">Design</text>
+          <text x="495" y="96" fill="#526179" font-size="13">architecture + review</text>
+          <text x="695" y="73" font-weight="800">Build + verify</text>
+          <text x="695" y="96" fill="#526179" font-size="13">implementation evidence</text>
+          <text x="895" y="73" font-weight="800">PR draft</text>
+          <text x="895" y="96" fill="#526179" font-size="13">review package</text>
+          <text x="295" y="198" font-weight="800">Plan approval</text>
+          <text x="695" y="198" font-weight="800">PR approval</text>
+        </g>
+      </svg>
+    </section>
+
+    <h2>Invoked agents and handoffs</h2>
+    <section class="grid">
+      <article class="card agent">
+        <p class="label">Agent</p>
+        <h3><!-- agent name --></h3>
+        <p><strong>Performed:</strong> <!-- short work summary --></p>
+        <p><strong>Output:</strong> <!-- artifact/result --></p>
+        <p><strong>Next input:</strong> <!-- concise handoff --></p>
+      </article>
+    </section>
+
+    <h2>Supporting parties</h2>
+    <section class="grid">
+      <article class="card support">
+        <p class="label">Hooks</p>
+        <p><!-- pre/session/post hook role --></p>
+      </article>
+      <article class="card support">
+        <p class="label">Session storage</p>
+        <p><!-- active-session/checkpoint/run log role --></p>
+      </article>
+      <article class="card support">
+        <p class="label">MCP/tool grants</p>
+        <p><!-- source/PR tooling role and authorization status --></p>
+      </article>
+    </section>
+
+    <h2>Artifacts and evidence</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Artifact</th>
+          <th>Purpose</th>
+          <th>Status / evidence</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><!-- output/requirements.md --></td>
+          <td><!-- concise purpose --></td>
+          <td><!-- current status --></td>
+        </tr>
+      </tbody>
+    </table>
+  </main>
+</body>
+</html>

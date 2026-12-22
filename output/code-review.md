@@ -1,52 +1,63 @@
-# Code Review: Agentic SDLC Documentation Workflow
+# Code Review: COD-16 Set and filter tasks by priority
 
 ## Status and scope
 
-**Status: Complete.** Direct read-only review of the current working-tree
-changes for COD-15 and IP-1–IP-7 against the approved requirements, revised
-architecture, design review, and implementation plan. This is a working-tree
-review, not a commit review. No Task Tracker Lite runtime files are changed.
+**Status: Review complete (read-only, by reading code); F-1 to F-4 fixed and re-checked (see Re-review).** Written by the orchestrator from the `sdlc-code-review` result. No release blockers were found. Nothing was executed by the reviewer: `node --check`, build, and e2e were not run in this phase, so every runtime claim below is unverified until `output/verification.md`.
 
-The specialist review handoff could not inspect the actual diff; the
-orchestrator completed the review directly and owns this artifact. No
-independent specialist review is claimed.
-
-## Checklist
-
-| Area | Result | Evidence |
-| --- | --- | --- |
-| Correctness and requirements | PASS | Agent stages, skill handoffs, source/documentation guidance, and lifecycle artifacts align with approved FR-1–FR-10 and NFR-1–NFR-4. The validator checks approval states and requirement traceability. |
-| Security and privacy | PASS | Source text is treated as untrusted; copied content is minimized; Atlassian and GitHub grants are limited to intended roles; external writes require explicit confirmation. `.vscode/mcp.json` contains service URLs only, and the validator checks credential-bearing fields and URL parameters. |
-| Error handling | PASS | Source and permission failures must be surfaced. The validator reports missing required-file paths and rethrows other read errors rather than masking them. |
-| Test coverage | PASS for static configuration; N/A for runtime | The Node validator and whitespace check passed; see `output/verification.md`. Application tests and live OAuth/MCP or hook activation checks were not run. |
-| Code clarity and maintainability | PASS | The orchestrator delegates stage work, specialist responsibilities are explicit, and the read-only review agent returns findings for the orchestrator to persist. |
-| Dependency safety | PASS | No dependency manifest or package version changed. |
-| Scope control | PASS | Reviewed configuration, instructions, skill, hook, validator, MCP setup, and lifecycle documents. No application runtime changes or external writes were made. |
-
-## Review corrections
-
-The review identified and corrected these in-scope issues before completion:
-
-- Kept the code-review agent read-only and clarified that the orchestrator
-  writes `output/code-review.md`, avoiding a mismatch between the agent's tool
-  grant and its artifact-writing instruction.
-- Made the validator report a clear path when a required file is missing,
-  while allowing unexpected read errors to propagate.
-- Strengthened credential and external-tool-grant checks to detect JSON
-  credential keys, credential URL parameters, and qualified tool names whether
-  quoted or unquoted.
+- **Diff reviewed:** `git diff HEAD -- task-tracker-lite` plus untracked `backend/migrations/002_add_task_priority.sql`. Base HEAD `0d53407` with working-tree changes; nothing committed.
+- **Files:** `backend/migrations/002_add_task_priority.sql`, `backend/src/app.js`, `frontend/src/App.jsx`, `e2e/tests/tasks.spec.js`, `README.md`, `RUNBOOK_LOCAL_DEPLOY.md` (all under `task-tracker-lite/`).
+- **Compared against:** `output/requirements.md`, `output/impl-plan.md` (approved 2026-12-22; D-1a/D-1b = 400, D-3 = no CHECK), `.claude/rules/task-tracker-lite.md`.
+- **Excluded:** root `package.json` and `package-lock.json` changes pre-date this work. No dependency change exists under `task-tracker-lite/`.
 
 ## Findings
 
-No unresolved blocking or non-blocking findings.
+| ID | Severity | Location | Finding | Disposition |
+| --- | --- | --- | --- | --- |
+| F-1 | Medium (non-blocking) | `e2e/tests/tasks.spec.js` (priority + search test) | Search "Alpha" + High: the only search match is also High, so the test passes even if priority is ignored when searching. FR-5 AND with search is weakly tested. Fix: use a search term matching several tasks (for example "Task" with High), assert High rows visible first, then the Low row absent. | Fix |
+| F-2 | Low | `RUNBOOK_LOCAL_DEPLOY.md` new bullet | Claim "list/create/update fail with a generic 500" is probably wrong: the UI sends `priority=All` (no clause) and `SELECT *`, so the list should still load. Create, update, and `?priority=High` would 500. Fix wording; confirm during IP-8 on an unmigrated temp DB. | Fix |
+| F-3 | Low | `backend/src/app.js` GET handler | The "empty or All means no filter" rule is written twice (validation guard and `where` clause). Normalize once. Behavior is correct today. | Fix (small) |
+| F-4 | Low | `e2e/tests/tasks.spec.js` T-8 tests | Missing negative cases: `?priority[a]=b` (object), PUT with `null`/number priority, POST with explicit `Low`. | Fix |
+| F-5 | Info | `frontend/src/App.jsx` | Redundant `if (priority)` (state is never empty); empty-form literal duplicated; options array rebuilt each render. Filter select has no visible label (pre-existing, deferred by DR-10). | Accept, no change |
+| F-6 | Info | `app.js` PUT | Validation order is id (400), not found (404), title, then priority; a rejected priority changes nothing. A request with both an invalid title and priority reports the title error only. Matches DR-9.3. | Accept |
 
-The 2026-11-04 source refresh confirmed COD-15's existing scope and acceptance
-criteria and the linked Confluence page's placeholder-template status; no
-requirements change was needed. Final artifact reconciliation also corrected
-stale completion wording in `output/README.md` and `output/impl-plan.md`.
+## Checklist results
 
-## Limitations
+- **Correctness:** Pass by reading. `NOT NULL DEFAULT 'Medium'` makes existing rows read Medium. POST defaults to Medium with an explicit bind. PUT keeps the stored value when omitted. GET ANDs priority with `q` and `status`.
+- **Security:** Pass. SQL is parameterized and `priority` is never interpolated. Strict, case-sensitive allow-list. Non-strings (array, object, null, number) get 400, not 500. The error does not echo the submitted value. No secrets, no database file edits.
+- **Error handling:** Pass. `{ error: { code, message, details } }` preserved; existing 404/500 paths unchanged; the UI shows a 400 through the existing `role="alert"` path.
+- **Test coverage:** Mostly pass. T-1..T-8c are present, positive-first assertions are valid (the table unmounts while loading), locators are exact and row-scoped, titles are collision-safe, no `updatedAt` assertions, and the four existing tests are unchanged. Gaps are F-1 and F-4. The legacy-row check is manual (IP-3) and unverified here.
+- **Accessibility:** Pass. Priority is cell text, with no color dependence; the form select has an `aria-label` and a visible label.
+- **Clarity/DRY:** Acceptable (F-3, F-5).
+- **Dependency safety:** Pass. PC-1 holds.
+- **Scope creep:** None found. No sorting, CHECK, index, runner, or `status` changes.
 
-Static checks do not prove that the configured MCP servers start, OAuth
-authorization succeeds, or the hook activates in a user's VS Code/Copilot
-environment. Those remain environment-dependent.
+## Per-requirement result (code and test review only; runtime unverified)
+
+| Requirement | Result |
+| --- | --- |
+| FR-1 | Pass (form select on create and edit; tests present) |
+| FR-2 | Pass by reading; legacy-row check manual and unverified |
+| FR-3 | Pass (text cell, tests assert cell text) |
+| FR-4 | Pass (filter select, All clears, API clause, test present) |
+| FR-5 | Pass with a weak spot (F-1) |
+| FR-6 | Pass on content; execution unverified until IP-8 |
+| NFR-1 | Pass |
+| NFR-2 | Pass by reading; runtime unverified |
+| PC-1..PC-4 | Pass |
+
+## Release blockers
+
+None found by reading. Conditions before release: IP-8 must run with observed results; F-1 to F-4 are fixed or knowingly accepted.
+
+## Re-review of fixes (orchestrator, 2026-12-22)
+
+- **F-1 fixed:** `tasks.spec.js` "priority filter combines with search and status filter" now searches "Task" (matches all three titles) with High; Alpha and Bravo are asserted visible first, then Charlie (Low) absent. Priority is now the only reason Charlie is excluded.
+- **F-3 fixed:** `app.js` GET computes `priorityFilter` once (null for undefined, empty, or `All`), validates it when non-null, and reuses it in the `where` clause.
+- **F-4 fixed:** tests now include `?priority[a]=b`, PUT with `Urgent`/`null`/`5`, and an explicit `Low` create.
+- **F-2:** runbook bullet reworded; `output/verification.md` observed that a pre-002 database lists (200, no priority) but create, update, and `?priority=High` return 500, and a brand-new unmigrated database returns 500 for everything. The wording is accurate for the pre-002 case and does not distinguish the two; accepted as is.
+- **Execution evidence:** the post-fix tree passed 15 of 15 Playwright tests, `node --check`, and the frontend build (`output/verification.md`).
+- **Result:** no open Medium or higher findings; no release blockers.
+
+## Approval and next action
+
+Review is not approval. No commit, push, PR, or external write is authorized by it. Next: PR preparation (local documents only).

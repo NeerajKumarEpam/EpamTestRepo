@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "currentPhase": "requirements",
+  "source": "Jira COD-16 under COD-1",
+  "activeBranch": null,
+  "status": "blocked-source-access",
+  "agentContext": {
+    "status": "blocked-source-access",
+    "activeAgent": null,
+    "summary": "COD-16 Agentic SDLC run initialized with run ID COD-16-20261222-150541. Requirements discovery stopped because canonical Jira COD-16 content was not retrievable in this API session; no Atlassian source-reading tool was exposed. No requirements, acceptance criteria, COD-1 parent relationship, or approvals were inferred.",
+    "nextAction": "Enable Atlassian MCP source-reading access or provide readable Jira COD-16 content, then resume requirements extraction before architecture.",
+    "blockers": [
+      "Canonical Jira COD-16 content is inaccessible.",
+      "COD-1 parent relationship cannot be verified from Jira in this session.",
+      "Implementation-plan approval gate has not been reached."
+    ],
+    "verification": {
+      "verdict": "blocked",
+      "evidence": [
+        "output/requirements.md records blocked source retrieval and no inferred requirements.",
+        ".github/session/runs/COD-16-20261222-150541.jsonl records orchestration events.",
+        "output/orchestration-runs/COD-16-20261222-150541.html records the visual run status."
+      ]
+    },
+    "approvalEvidence": [
+      "No requirements approval requested.",
+      "No implementation-plan approval requested or granted.",
+      "No external write authorization requested or used."
+    ],
+    "checkpointId": "cod16-20261222-requirements-source-blocked"
+  }
+}

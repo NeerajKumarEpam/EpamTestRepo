@@ -30,3 +30,4 @@ Frontend runs at: http://localhost:5173
 ## Notes
 - SQLite database file created at: `task-tracker-lite/backend/data/task_tracker.sqlite`
 - API endpoints are under `/api/*`
+- After pulling schema changes (for example task priority, COD-16), run `npm run migrate` again; see `RUNBOOK_LOCAL_DEPLOY.md` (Troubleshooting).

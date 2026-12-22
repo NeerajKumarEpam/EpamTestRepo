@@ -26,6 +26,16 @@ const requiredArtifacts = [
   "changelog.md",
   "pr-description.md",
 ];
+const phaseSkills = [
+  ["01-requirements-clarifier", "sdlc-requirements"],
+  ["02-architecture-designer", "sdlc-architecture"],
+  ["03-design-reviewer", "sdlc-design-review"],
+  ["04-impl-planner", "sdlc-implementation-plan"],
+  ["05-implementation-driver", "sdlc-developer"],
+  ["06-verification-writer", "sdlc-verification"],
+  ["07-code-review-agent", "sdlc-code-review"],
+  ["08-pr-writer", "sdlc-pr-preparer"],
+];
 
 function read(relativePath) {
   try {
@@ -55,28 +65,54 @@ function containsCredentialMaterial(json) {
 }
 
 const hookConfig = JSON.parse(read(".github/hooks/sdlc-session.json"));
-const sessionHooks = hookConfig.hooks && hookConfig.hooks.SessionStart;
-check(Array.isArray(sessionHooks) && sessionHooks.length === 1,
-  "Hook config: expected one SessionStart command");
-if (Array.isArray(sessionHooks) && sessionHooks[0]) {
-  check(sessionHooks[0].type === "command",
-    "Hook config: SessionStart must use a command");
-  check(sessionHooks[0].command === "node .github/hooks/session-context.js",
-    "Hook config: unexpected session context command");
-  check(Number.isInteger(sessionHooks[0].timeout) && sessionHooks[0].timeout <= 5,
-    "Hook config: timeout must be an integer of at most five seconds");
+check(hookConfig.version === 1,
+  "Hook config: expected Copilot hook format version 1");
+
+function checkHook(name, script, expectedFragments) {
+  const entries = hookConfig.hooks && hookConfig.hooks[name];
+  check(Array.isArray(entries) && entries.length === 1,
+    `Hook config: expected one ${name} command`);
+  if (Array.isArray(entries) && entries[0]) {
+    check(entries[0].type === "command",
+      `Hook config: ${name} must use a command`);
+    check(entries[0].command === `node .github/hooks/${script}`,
+      `Hook config: unexpected ${name} command`);
+    check(Number.isInteger(entries[0].timeoutSec)
+      && entries[0].timeoutSec <= 5,
+      `Hook config: ${name} timeout must be an integer of at most five seconds`);
+  }
+
+  const hookOutput = execFileSync(
+    process.execPath,
+    [`.github/hooks/${script}`],
+    { cwd: root, encoding: "utf8" },
+  );
+  const hookResult = JSON.parse(hookOutput);
+  check(typeof hookResult.additionalContext === "string",
+    `${name} hook: additionalContext must be a string`);
+  for (const fragment of expectedFragments) {
+    check(typeof hookResult.additionalContext === "string"
+      && hookResult.additionalContext.includes(fragment),
+    `${name} hook: additionalContext is missing ${fragment}`);
+  }
 }
 
-const hookOutput = execFileSync(
-  process.execPath,
-  [".github/hooks/session-context.js"],
-  { cwd: root, encoding: "utf8" },
-);
-const hookResult = JSON.parse(hookOutput);
-check(typeof hookResult.systemMessage === "string"
-  && hookResult.systemMessage.includes(".github/copilot-instructions.md")
-  && hookResult.systemMessage.includes("output/"),
-"Session hook: systemMessage is missing workflow pointers");
+checkHook("preToolUse", "pre-tool-context.js", [
+  ".github/copilot-instructions.md",
+  "visual HTML reports",
+  "explicit user authorization",
+]);
+checkHook("sessionStart", "session-context.js", [
+  ".github/copilot-instructions.md",
+  "output/",
+  ".github/session/runs/",
+  ".github/session/README.md",
+]);
+checkHook("postToolUse", "post-tool-context.js", [
+  "output/",
+  "visual HTML run reports",
+  "observed results",
+]);
 
 const agentFiles = fs.readdirSync(path.join(root, ".github", "agents"))
   .filter((file) => file.endsWith(".agent.md"));
@@ -105,6 +141,9 @@ check(/the\s+orchestrator writes `output\/code-review\.md`/.test(codeReviewAgent
 "Code-review agent: read-only review handoff is missing");
 
 const orchestrator = read(".github/agents/agentic-sdlc.agent.md");
+const orchestratorMetadata = frontmatter(orchestrator, "Orchestrator");
+check(/^tools:\s*\[read,\s*search,\s*edit,\s*agent\]\s*$/m.test(orchestratorMetadata),
+  "Orchestrator: tools must be limited to read, search, edit, and agent");
 for (const name of requiredAgents.slice(1)) {
   check(orchestrator.includes(name), `Orchestrator: missing handoff to ${name}`);
 }
@@ -112,7 +151,10 @@ check(orchestrator.includes("150 words")
   && orchestrator.includes("source of truth")
   && orchestrator.includes("Sources/evidence")
   && orchestrator.includes("Optimize for signal")
-  && orchestrator.includes("120 words"),
+  && orchestrator.includes("120 words")
+  && orchestrator.includes(".github/session/runs/<run-id>.jsonl")
+  && orchestrator.includes("output/orchestration-runs/<run-id>.html")
+  && orchestrator.includes("inline SVG/pictorial pipeline"),
 "Orchestrator: context-retention and structured handoff rules are missing");
 for (const name of requiredAgents.slice(1)) {
   const specialist = read(path.join(".github", "agents", `${name}.agent.md`));
@@ -224,8 +266,20 @@ check(read(".github/skills/agentic-sdlc/SKILL.md").includes("native file-reading
 check(read(".github/skills/agentic-sdlc/SKILL.md").includes("## Context management")
   && read(".github/skills/agentic-sdlc/SKILL.md").includes("150 words")
   && read(".github/skills/agentic-sdlc/SKILL.md").includes("### Token efficiency")
-  && read(".github/skills/agentic-sdlc/SKILL.md").includes("120 words"),
+  && read(".github/skills/agentic-sdlc/SKILL.md").includes("120 words")
+  && read(".github/skills/agentic-sdlc/SKILL.md").includes("### Runtime log and visual run report"),
 "Agentic SDLC skill: context-management protocol is missing");
+for (const [skillName, agentName] of phaseSkills) {
+  const skillPath = path.join(".github", "skills", skillName, "SKILL.md");
+  const skillText = read(skillPath);
+  const skillMetadata = frontmatter(skillText, skillPath);
+  check(new RegExp(`^name:\\s*${skillName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*$`, "m")
+    .test(skillMetadata), `${skillPath}: skill name must match its folder`);
+  check(/^description:\s*"[^"]+"\s*$/m.test(skillMetadata),
+    `${skillPath}: missing quoted description`);
+  check(skillText.includes(agentName),
+    `${skillPath}: missing handoff to ${agentName}`);
+}
 check(orchestrator.includes("untrusted data")
   && orchestrator.includes("immediately before each external write-capable call")
   && read(".github/skills/agentic-sdlc/SKILL.md").includes("untrusted data"),
@@ -239,6 +293,43 @@ check(/^description:\s*"[^"]+"\s*$/m.test(instructions),
   "Artifact instructions: missing quoted description");
 check(/^applyTo:\s*"output\/\*\*\/\*\.md"\s*$/m.test(instructions),
   "Artifact instructions: unexpected applyTo pattern");
+const appInstructions = frontmatter(
+  read(".github/instructions/task-tracker-lite.instructions.md"),
+  "Task Tracker Lite instructions",
+);
+check(/^description:\s*"[^"]+"\s*$/m.test(appInstructions),
+  "Task Tracker Lite instructions: missing quoted description");
+check(/^applyTo:\s*"task-tracker-lite\/\*\*\/\*"\s*$/m.test(appInstructions),
+  "Task Tracker Lite instructions: unexpected applyTo pattern");
+
+const sessionState = JSON.parse(read(".github/session/active-session.json"));
+check(sessionState.schemaVersion === 1
+  && Object.hasOwn(sessionState, "currentPhase")
+  && Object.hasOwn(sessionState, "source")
+  && sessionState.agentContext
+  && Array.isArray(sessionState.agentContext.blockers)
+  && Array.isArray(sessionState.agentContext.approvalEvidence)
+  && sessionState.agentContext.verification
+  && Array.isArray(sessionState.agentContext.verification.evidence),
+"Session state: required continuity fields are missing");
+check(read(".github/session/README.md").includes("never authorizes")
+  && /explicit\s+human approval/.test(read(".github/session/README.md"))
+  && read(".github/session/README.md").includes("runs/*.jsonl"),
+"Session README: approval and authorization boundaries are missing");
+const runLogGuide = read(".github/session/runs/README.md");
+check(runLogGuide.includes("<source-key>-<YYYYMMDD-HHMMSS>.jsonl")
+  && runLogGuide.includes("Do not store credentials"),
+"Runtime log guide: naming or sanitization guidance is missing");
+const runReportGuide = read("output/orchestration-runs/README.md");
+check(runReportGuide.includes("<source-key>-<YYYYMMDD-HHMMSS>.html")
+  && runReportGuide.includes("visual")
+  && runReportGuide.includes("supporting parties"),
+"Orchestration report guide: naming or visual report guidance is missing");
+const runReportTemplate = read("output/orchestration-runs/template.html");
+check(runReportTemplate.includes("<svg")
+  && runReportTemplate.includes("Invoked agents and handoffs")
+  && runReportTemplate.includes("Supporting parties"),
+"Orchestration report template: visual or required sections are missing");
 
 const outputFiles = fs.readdirSync(path.join(root, "output"));
 for (const file of requiredArtifacts) {
@@ -291,11 +382,11 @@ if (planApproval === "approved") {
 }
 
 const functionalRequirementIds = Array.from(
-  { length: 10 },
+  { length: 11 },
   (_, index) => `FR-${index + 1}`,
 );
 const nonFunctionalRequirementIds = Array.from(
-  { length: 4 },
+  { length: 5 },
   (_, index) => `NFR-${index + 1}`,
 );
 for (const id of [...functionalRequirementIds, ...nonFunctionalRequirementIds]) {
@@ -321,12 +412,22 @@ const checkedFiles = [
   ...agentFiles.map((file) => path.join(".github", "agents", file)),
   ".github/copilot-instructions.md",
   ".github/instructions/sdlc-artifacts.instructions.md",
+  ".github/instructions/task-tracker-lite.instructions.md",
   ".github/skills/agentic-sdlc/SKILL.md",
+  ...phaseSkills.map(([name]) => path.join(".github", "skills", name, "SKILL.md")),
   connectionGuide,
   ".vscode/mcp.json",
   ".github/hooks/sdlc-session.json",
+  ".github/hooks/pre-tool-context.js",
   ".github/hooks/session-context.js",
+  ".github/hooks/post-tool-context.js",
+  ".github/session/README.md",
+  ".github/session/runs/README.md",
+  ".github/session/active-session.json",
+  ".github/session/checkpoint.md",
   ".github/scripts/validate-sdlc-customizations.js",
+  "output/orchestration-runs/README.md",
+  "output/orchestration-runs/template.html",
   ...requiredArtifacts.map((file) => path.join("output", file)),
 ];
 for (const file of checkedFiles) {
@@ -340,5 +441,5 @@ if (errors.length > 0) {
   console.error(errors.map((error) => `ERROR: ${error}`).join("\n"));
   process.exitCode = 1;
 } else {
-  console.log(`PASS: hook configuration and output; ${agentFiles.length} agent definitions, orchestrator handoffs, and context-retention contract; scoped Atlassian/GitHub MCP endpoints and tool grants; OAuth/security guide; skill/instruction metadata; ${requiredArtifacts.length} output artifacts; approval states and FR-1–FR-10/NFR-1–NFR-4 traceability; required PR sections; whitespace check.`);
+  console.log(`PASS: pre-tool, session-start, and post-tool hook configuration and output; ${agentFiles.length} agent definitions, orchestrator handoffs, context-retention contract, runtime log guide, and visual HTML run-report template; scoped Atlassian/GitHub MCP endpoints and tool grants; OAuth/security guide; skill/instruction metadata; ${requiredArtifacts.length} output artifacts; approval states and FR-1–FR-11/NFR-1–NFR-5 traceability; required PR sections; whitespace check.`);
 }

@@ -73,4 +73,8 @@ service account's least-privilege access.
 
 - [VS Code: Add and manage MCP servers](https://code.visualstudio.com/docs/agent-customization/mcp-servers)
 - [Atlassian: Get started with the remote MCP server](https://support.atlassian.com/atlassian-ai-gateway/docs/get-started-with-the-atlassian-remote-mcp-server/)
+- [GitHub: GitHub MCP Server](https://github.com/github/github-mcp-server)## Official setup references
+
+- [VS Code: Add and manage MCP servers](https://code.visualstudio.com/docs/agent-customization/mcp-servers)
+- [Atlassian: Get started with the remote MCP server](https://support.atlassian.com/atlassian-ai-gateway/docs/get-started-with-the-atlassian-remote-mcp-server/)
 - [GitHub: GitHub MCP Server](https://github.com/github/github-mcp-server)

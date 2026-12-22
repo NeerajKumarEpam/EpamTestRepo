@@ -19,5 +19,8 @@
   "devDependencies": {
     "@playwright/test": "^1.62.1",
     "@types/node": "^26.1.2"
+  },
+  "dependencies": {
+    "@huggingface/transformers": "4.3.2"
   }
 }

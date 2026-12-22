@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agentic SDLC Run Report</title>
+  <style>
+    :root { --ink:#172338; --muted:#526179; --line:#cbd6e5; --paper:#f4f7fb; --card:#fff; --blue:#165dba; --green:#18764b; --amber:#8d5a00; --red:#b42318; }
+    * { box-sizing: border-box; }
+    body { margin:0; background:var(--paper); color:var(--ink); font:15px/1.55 "Segoe UI", Arial, sans-serif; }
+    .page { width:min(1180px, calc(100% - 32px)); margin:0 auto; padding:36px 0 56px; }
+    .hero,.card,.panel { border:1px solid var(--line); border-radius:20px; background:var(--card); box-shadow:0 12px 30px rgb(23 35 56 / 8%); }
+    .hero { padding:30px; background:linear-gradient(125deg,#102d54,#1765af); color:#fff; }
+    .hero p { max-width:780px; color:#e5f1ff; }
+    .chips { display:flex; flex-wrap:wrap; gap:10px; margin-top:18px; }
+    .chip { border-radius:999px; padding:6px 12px; background:rgb(255 255 255 / 16%); font-weight:700; }
+    h1,h2,h3,p { margin-top:0; }
+    h1 { margin-bottom:10px; font-size:clamp(2rem,5vw,3rem); line-height:1.1; }
+    h2 { margin:32px 0 12px; font-size:1.55rem; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:16px; }
+    .card,.panel { padding:18px; }
+    .label { color:var(--muted); font-size:.75rem; font-weight:800; letter-spacing:.08em; text-transform:uppercase; }
+    .hero .label { color:#cfe3ff; }
+    .agent { border-top:5px solid var(--blue); }
+    .support { border-top:5px solid var(--green); }
+    .gate { border-top:5px solid var(--amber); }
+    .blocked { border-top:5px solid var(--red); }
+    .diagram { overflow:hidden; padding:0; }
+    svg { display:block; width:100%; height:auto; padding:12px; }
+    table { width:100%; border-collapse:collapse; overflow:hidden; border-radius:12px; background:var(--card); }
+    th,td { padding:10px 12px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; }
+    th { background:#e9f2ff; }
+    a { color:var(--blue); }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="hero">
+      <p class="label">Agentic SDLC orchestration run</p>
+      <h1>COD-16: Set and filter tasks by priority</h1>
+      <p>Implemented, reviewed and verified locally: 15 of 15 Playwright tests passed on a temporary database. The plan gate was approved on 2026-12-22. Gate 2 was approved for a dedicated branch off main; that branch (one commit, six files) is pushed. The run is paused: no PR has been created.</p>
+      <div class="chips">
+        <span class="chip">Run ID: COD-16-20261222-164423</span>
+        <span class="chip">Source: Jira COD-16 (parent COD-1)</span>
+        <span class="chip">Phase: PR preparation (branch pushed)</span>
+        <span class="chip">Approval: gates 1 and 2 approved; PR creation not authorized</span>
+      </div>
+    </section>
+
+    <h2>Visual flow</h2>
+    <section class="panel diagram" aria-label="Orchestration pipeline diagram">
+      <svg viewBox="0 0 1040 260" role="img" aria-labelledby="flow-title">
+        <title id="flow-title">Agentic SDLC orchestration flow</title>
+        <defs>
+          <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#526179"></path></marker>
+        </defs>
+        <g fill="#fff" stroke="#b9c9dd" stroke-width="2">
+          <rect x="20" y="40" width="150" height="74" rx="16" fill="#e6f4ec" stroke="#18764b"></rect>
+          <rect x="220" y="40" width="150" height="74" rx="16" fill="#e6f4ec" stroke="#18764b"></rect>
+          <rect x="420" y="40" width="150" height="74" rx="16" fill="#e6f4ec" stroke="#18764b"></rect>
+          <rect x="620" y="40" width="150" height="74" rx="16" fill="#e6f4ec" stroke="#18764b"></rect>
+          <rect x="820" y="40" width="150" height="74" rx="16" fill="#e6f4ec" stroke="#18764b"></rect>
+          <rect x="220" y="164" width="150" height="58" rx="16" fill="#e6f4ec" stroke="#18764b"></rect>
+          <rect x="620" y="164" width="150" height="58" rx="16" fill="#e6f4ec" stroke="#18764b"></rect>
+        </g>
+        <g stroke="#526179" stroke-width="2.4" marker-end="url(#arrow)">
+          <path d="M170 77 H212"></path><path d="M370 77 H412"></path><path d="M570 77 H612"></path><path d="M770 77 H812"></path>
+          <path d="M295 114 V154"></path><path d="M695 114 V154"></path>
+        </g>
+        <g font-family="Segoe UI, Arial" text-anchor="middle">
+          <text x="95" y="73" font-weight="800">Source</text><text x="95" y="96" fill="#18764b" font-size="13">retrieved</text>
+          <text x="295" y="73" font-weight="800">Requirements</text><text x="295" y="96" fill="#18764b" font-size="13">done</text>
+          <text x="495" y="73" font-weight="800">Design</text><text x="495" y="96" fill="#18764b" font-size="13">architecture + review done</text>
+          <text x="695" y="73" font-weight="800">Build + verify</text><text x="695" y="96" fill="#18764b" font-size="13">15/15 e2e passed</text>
+          <text x="895" y="73" font-weight="800">PR draft</text><text x="895" y="96" fill="#18764b" font-size="13">written locally</text>
+          <text x="295" y="198" font-weight="800">Plan approval: APPROVED</text>
+          <text x="695" y="198" font-weight="800">PR gate: APPROVED, no PR yet</text>
+        </g>
+      </svg>
+    </section>
+
+    <h2>Invoked agents and handoffs</h2>
+    <section class="grid">
+      <article class="card agent">
+        <p class="label">Agent</p><h3>sdlc-requirements</h3>
+        <p><strong>Performed:</strong> Read COD-16 from Jira (read-only) and the app code.</p>
+        <p><strong>Output:</strong> FR-1..FR-6, NFR-1/2, PC-1..4, open questions with defaults.</p>
+        <p><strong>Next input:</strong> Design the migration, API, UI, tests.</p>
+      </article>
+      <article class="card agent">
+        <p class="label">Agent</p><h3>sdlc-architecture (x2)</h3>
+        <p><strong>Performed:</strong> Proposed design; revised once to fix a false migration claim (DR-2).</p>
+        <p><strong>Output:</strong> D-1 400 on invalid priority, D-2 one-statement migration, D-3 no CHECK, D-4 Playwright only.</p>
+        <p><strong>Next input:</strong> Design review.</p>
+      </article>
+      <article class="card agent">
+        <p class="label">Agent</p><h3>sdlc-design-review</h3>
+        <p><strong>Performed:</strong> Checked the design against real code.</p>
+        <p><strong>Output:</strong> DR-1..DR-12, no High findings, one human decision.</p>
+        <p><strong>Next input:</strong> Plan carries every disposition.</p>
+      </article>
+      <article class="card agent">
+        <p class="label">Agent</p><h3>sdlc-implementation-plan</h3>
+        <p><strong>Performed:</strong> Dependency-ordered tasks IP-0..IP-10 with commands.</p>
+        <p><strong>Output:</strong> output/impl-plan.md, approved by the user on 2026-12-22.</p>
+        <p><strong>Next input:</strong> Implement the approved tasks.</p>
+      </article>
+      <article class="card agent">
+        <p class="label">Agent</p><h3>sdlc-developer (x2)</h3>
+        <p><strong>Performed:</strong> Migration 002, API, UI, 10 Playwright tests, docs; then fixed review findings F-1..F-4.</p>
+        <p><strong>Output:</strong> Changes under task-tracker-lite/; node --check and build exit 0.</p>
+        <p><strong>Next input:</strong> Review and verification.</p>
+      </article>
+      <article class="card agent">
+        <p class="label">Agent</p><h3>sdlc-code-review</h3>
+        <p><strong>Performed:</strong> Read-only review of the diff.</p>
+        <p><strong>Output:</strong> No blockers; F-1 Medium and three Low findings, all fixed and re-checked.</p>
+        <p><strong>Next input:</strong> Run verification.</p>
+      </article>
+      <article class="card agent">
+        <p class="label">Agent</p><h3>sdlc-verification</h3>
+        <p><strong>Performed:</strong> Ran migrate, legacy-row check, build and e2e on a temp database.</p>
+        <p><strong>Output:</strong> e2e 15 passed, 0 failed, 0 skipped; real DB hash unchanged; missing updatedAt trigger confirmed as a follow-up.</p>
+        <p><strong>Next input:</strong> PR preparation.</p>
+      </article>
+      <article class="card agent">
+        <p class="label">Agent</p><h3>sdlc-pr-preparer</h3>
+        <p><strong>Performed:</strong> Wrote the changelog and PR draft with observed evidence only.</p>
+        <p><strong>Output:</strong> output/changelog.md, output/pr-description.md.</p>
+        <p><strong>Next input:</strong> Human gate 2.</p>
+      </article>
+    </section>
+
+    <h2>Supporting parties</h2>
+    <section class="grid">
+      <article class="card support"><p class="label">Hooks</p><p>Session-start, pre-tool, and post-tool hooks inject safety reminders only; they grant no approval.</p></article>
+      <article class="card support"><p class="label">Session storage</p><p>JSONL run log, active-session.json (awaiting-pr-approval) and checkpoint.md hold verified facts only.</p></article>
+      <article class="card support"><p class="label">MCP/tool grants</p><p>Atlassian MCP read-only. GitHub tools used read-only (PR search). PR creation is not authorized.</p></article>
+    </section>
+
+    <h2>Decisions and blockers</h2>
+    <section class="grid">
+      <article class="card gate"><p class="label">Gate 1: approved</p><p>User approved the plan on 2026-12-22 with D-1a 400, D-1b 400, D-3 no CHECK.</p></article>
+      <article class="card gate"><p class="label">Gate 2: approved</p><p>Target revised to a dedicated branch feature/neeraj/COD-16-task-priority off main. User authorized branch, commit and push only; commit 5142b46 is pushed. PR creation and merge are not authorized.</p></article>
+      <article class="card blocked"><p class="label">Branch isolation</p><p>The original head branch carried 3 unrelated commits, so the change was isolated on its own branch: exactly six task-tracker-lite files.</p></article>
+      <article class="card gate"><p class="label">Resolved incident</p><p>The workflow validator failed once because the orchestrator wrote the copilot branch name into the session file. Fixed; validator exit 0 twice since.</p></article>
+    </section>
+
+    <h2>Artifacts and evidence</h2>
+    <table>
+      <thead><tr><th>Artifact</th><th>Purpose</th><th>Status / evidence</th></tr></thead>
+      <tbody>
+        <tr><td>.claude/session/runs/COD-16-20261222-164423.jsonl</td><td>Sanitized run log</td><td>Events through gate 2 request</td></tr>
+        <tr><td>output/requirements.md</td><td>Confirmed requirements</td><td>Written</td></tr>
+        <tr><td>output/architecture.md</td><td>Proposed design</td><td>Written, revised once</td></tr>
+        <tr><td>output/design-review.md</td><td>Findings and dispositions</td><td>No High findings</td></tr>
+        <tr><td>output/impl-plan.md</td><td>Tasks IP-0..IP-10</td><td>Approved 2026-12-22</td></tr>
+        <tr><td>output/code-review.md</td><td>Peer review and re-review</td><td>No open Medium or higher findings</td></tr>
+        <tr><td>output/verification.md</td><td>Commands and observed results</td><td>e2e 15/15; validator exit 0</td></tr>
+        <tr><td>output/changelog.md, output/pr-description.md</td><td>Release documents</td><td>Draft; no PR exists</td></tr>
+        <tr><td>task-tracker-lite/ (6 files)</td><td>Feature code and tests</td><td>Committed as 5142b46 on the dedicated branch and pushed; also still uncommitted in the original working tree</td></tr>
+      </tbody>
+    </table>
+  </main>
+</body>
+</html>

@@ -7,6 +7,11 @@ node_modules/
 /playwright/.cache/
 /playwright/.auth/
 
+# Local credentials
+.env
+.env.*
+!.env.example
+
 # CodeMie scratch/session artifacts
 .codemie-scratch-*.md
 .codemie-scratch/

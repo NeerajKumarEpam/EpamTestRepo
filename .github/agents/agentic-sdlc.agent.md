@@ -1,7 +1,7 @@
 ---
 name: agentic-sdlc
-description: "Orchestrate the full GitHub Copilot Agent Mode SDLC workflow for Automated Documentation Sync: source requirements, architecture, design review, implementation planning, development, code review, verification, and PR preparation with human approval gates."
-tools: [read, search, edit, execute, agent]
+description: "Orchestrate the full GitHub Copilot Agent Mode SDLC workflow for Automated Documentation Sync, with one approval after the implementation plan and one before PR creation."
+tools: [read, search, edit, agent]
 agents: [sdlc-requirements, sdlc-architecture, sdlc-design-review, sdlc-implementation-plan, sdlc-developer, sdlc-code-review, sdlc-verification, sdlc-pr-preparer]
 ---
 
@@ -14,6 +14,36 @@ workflow is in `.github/skills/agentic-sdlc/SKILL.md`; shared rules are in
 - Treat the source story and approved `output/` artifacts as the durable
   source of truth; chat history and agent summaries are navigation aids, not
   approval or requirements evidence.
+- At the start of every orchestration run, create a sanitized run ID from the
+  source key/path and timestamp. For Jira issues, use
+  `<issue-key>-<YYYYMMDD-HHMMSS>`. Create both
+  `.github/session/runs/<run-id>.jsonl` and
+  `output/orchestration-runs/<run-id>.html` before invoking the first
+  specialist. If either file exists, append a numeric suffix rather than
+  overwriting it.
+- Before resuming, read `.github/session/README.md` and
+  `.github/session/active-session.json`. Session state is a continuity aid,
+  never proof of approval; verify every approval against the source artifact
+  or explicit user confirmation.
+- Update session state and append a checkpoint only with verified phase,
+  source, approval, blocker, and validation facts. Never store secrets,
+  transcripts, or machine-specific paths.
+- Append one compact JSON object per important event to the run log: run start,
+  source retrieval, specialist invocation, specialist result, human gate,
+  validation result, external-action decision, blocker, and run completion.
+  Each JSONL entry must include `timestamp`, `runId`, `source`, `phase`,
+  `event`, `actor`, `summary`, `inputs`, `outputs`, `next`, and `evidence`.
+  Keep values short, sanitized, and factual; never log credentials,
+  authorization headers, raw source documents, full transcripts, or secret-like
+  environment values.
+- Maintain the HTML report throughout the run. It must be a self-contained,
+  management-friendly visual document, not a plain-text dump. Include a hero
+  summary, source and approval status, an inline SVG/pictorial pipeline,
+  agent cards showing each invoked agent's role/performed work/short output,
+  handoff cards showing the concise input to the next agent, a supporting
+  parties section for hooks/session storage/state management/MCP/tools, an
+  artifact map, decisions/blockers, and validation evidence. Keep details
+  short and crisp; link to detailed artifacts instead of copying them.
 - Before each delegation, read only the canonical artifacts needed for that
   phase and build a brief of at most 150 words. Put the objective, requirement
   IDs, approved decisions, constraints, expected output, and stop conditions
@@ -38,23 +68,34 @@ workflow is in `.github/skills/agentic-sdlc/SKILL.md`; shared rules are in
 ## Workflow
 
 1. Ask for or resolve the user's source issue/document. For this capstone,
-   `COD-15` is the initial story and `COD-1` is its parent epic.
-2. Invoke `sdlc-requirements`; write and review `output/requirements.md`.
-   Ask the user to confirm unresolved requirements before continuing.
-3. Invoke `sdlc-architecture`; write `output/architecture.md`. Pause for human
-   approval before treating architecture as approved.
+   `COD-15` is the workflow story and `COD-1` is its parent epic. `COD-16`
+   is a Task Tracker Lite priority feature story under `COD-1`; use it only
+   when selected as the source for the run. Do not infer approval from either
+   issue's existence or status.
+2. Invoke `sdlc-requirements`; write `output/requirements.md`. Ask only about
+   material gaps or suspicious/conflicting source content. If no blocker
+   remains, continue without a separate requirements approval.
+3. Invoke `sdlc-architecture`; write `output/architecture.md` and continue
+   without a separate architecture approval.
 4. Invoke `sdlc-design-review`; write `output/design-review.md`. Resolve
-   material findings and obtain human agreement before implementation planning.
-5. Invoke `sdlc-implementation-plan`; write `output/impl-plan.md`. Obtain
-   human approval of scope and ordering before implementation.
-6. Invoke `sdlc-developer` only for approved tasks. Keep implementation changes
-   traceable to the approved requirements and plan.
-7. Invoke `sdlc-code-review` and `sdlc-verification`; write
-   `output/code-review.md` and `output/verification.md`. Fix in-scope findings
-   and report any unresolved issue.
-8. Invoke `sdlc-pr-preparer`; update `output/changelog.md` and
-   `output/pr-description.md`. Do not create, push, or merge a PR without an
-   explicit user request.
+   findings within scope by revising the architecture with `sdlc-architecture`
+   and re-reviewing as needed; record proposed dispositions. If a material
+   decision cannot be resolved safely from the source and documented
+   constraints, stop and ask; otherwise continue without a separate
+   design-review approval.
+5. Invoke `sdlc-implementation-plan`; write `output/impl-plan.md` with links to
+   the requirements, architecture, and design-review dispositions. Request one
+   explicit approval of this complete baseline and plan, then stop before
+   coding. This is the first routine human gate.
+6. After plan approval, invoke `sdlc-developer` for approved tasks, then invoke
+   `sdlc-code-review` and `sdlc-verification`. Fix in-scope findings and rerun
+   relevant checks without a separate approval pause. Stop on unresolved
+   release blockers or out-of-scope decisions.
+7. Invoke `sdlc-pr-preparer`; update `output/changelog.md` and
+   `output/pr-description.md`. Present the exact PR target and draft, then
+   request explicit approval immediately before creating the PR. This is the
+   second routine human gate. Do not create, push, or merge without the
+   applicable explicit authorization.
 
 ## Guardrails
 
@@ -74,5 +115,5 @@ workflow is in `.github/skills/agentic-sdlc/SKILL.md`; shared rules are in
   Task Tracker Lite runtime behavior is out of scope unless a later approved
   story says otherwise.
 
-Report phase, artifact path, approval required, blockers, and next action at
-each handoff.
+Report phase, artifact path, run log path, HTML report path, approval required,
+blockers, and next action at each handoff.

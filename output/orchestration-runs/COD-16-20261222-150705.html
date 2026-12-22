@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>COD-16 SDLC Run - Requirements Blocked</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 2rem; color: #172b4d; background: #f7f9fc; }
+    .hero, .card { background: #fff; border: 1px solid #dfe1e6; border-radius: 10px; padding: 1rem; margin: 1rem 0; }
+    .hero { border-left: 8px solid #de350b; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1rem; }
+    .badge { display: inline-block; padding: .25rem .5rem; border-radius: 999px; background: #ffebe6; color: #bf2600; font-weight: 700; }
+    code { background: #f4f5f7; padding: .1rem .25rem; border-radius: 4px; }
+    a { color: #0052cc; }
+  </style>
+</head>
+<body>
+  <section class="hero">
+    <h1>COD-16 Agentic SDLC Run</h1>
+    <p><span class="badge">Blocked at requirements</span></p>
+    <p>Canonical Jira content was not retrieved in this API session because no Atlassian source-reading tool is exposed. No Jira facts, acceptance criteria, or approvals were inferred.</p>
+  </section>
+
+  <section class="card">
+    <h2>Pipeline</h2>
+    <svg width="100%" height="90" role="img" aria-label="Requirements blocked pipeline">
+      <rect x="10" y="25" width="170" height="40" rx="8" fill="#ffebe6" stroke="#de350b"></rect>
+      <text x="25" y="50" font-size="14" fill="#172b4d">Requirements: blocked</text>
+      <line x1="180" y1="45" x2="260" y2="45" stroke="#97a0af" stroke-width="2"></line>
+      <rect x="260" y="25" width="170" height="40" rx="8" fill="#f4f5f7" stroke="#c1c7d0"></rect>
+      <text x="295" y="50" font-size="14" fill="#6b778c">Architecture: not started</text>
+      <line x1="430" y1="45" x2="510" y2="45" stroke="#97a0af" stroke-width="2"></line>
+      <rect x="510" y="25" width="170" height="40" rx="8" fill="#f4f5f7" stroke="#c1c7d0"></rect>
+      <text x="545" y="50" font-size="14" fill="#6b778c">Plan: not prepared</text>
+    </svg>
+  </section>
+
+  <section class="grid">
+    <div class="card">
+      <h2>Source</h2>
+      <p>Requested: Jira <code>COD-16</code> under <code>COD-1</code>.</p>
+      <p>Verification: blocked; Jira body unavailable.</p>
+    </div>
+    <div class="card">
+      <h2>Agent/tool evidence</h2>
+      <p>Workspace documents Atlassian MCP setup, but this session exposed no <code>atlassian/getJiraIssue</code> read tool.</p>
+      <p>No external writes were performed.</p>
+    </div>
+    <div class="card">
+      <h2>Artifacts</h2>
+      <ul>
+        <li><a href="../requirements.md">output/requirements.md</a></li>
+        <li><code>.github/session/runs/COD-16-20261222-150705.jsonl</code></li>
+      </ul>
+    </div>
+    <div class="card">
+      <h2>Next action</h2>
+      <p>Enable Atlassian MCP source-reading access or provide readable COD-16 content. Resume requirements extraction only after canonical source content is available.</p>
+    </div>
+  </section>
+</body>
+</html>

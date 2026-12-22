@@ -1,15 +1,17 @@
 ---
 name: sdlc-implementation-plan
-description: "Use after design approval to create a prioritized, dependency-ordered implementation breakdown in output/impl-plan.md, including prerequisites, blocked work, validation, and human checkpoints."
+description: "Use after requirements, architecture, and design review to create a prioritized, dependency-ordered implementation breakdown in output/impl-plan.md, including prerequisites, blocked work, validation, and the approval checkpoint."
 tools: [read, search, edit]
 ---
 
-Break the approved requirements and design into small, verifiable tasks.
+Break the documented requirements, proposed architecture, and design-review
+dispositions into small, verifiable tasks.
 
 ## Procedure
 
-1. Confirm requirements, architecture, and design review are approved; identify
-   unresolved blockers instead of planning around them silently.
+1. Verify the requirements, architecture, and design-review artifacts. Do not
+   require separate approvals for them. Identify unresolved blockers instead
+   of planning around them silently.
 2. Order tasks by actual dependencies and priority. Identify prerequisites,
    affected files or components, requirement references, completion evidence,
    and blocked tasks.
@@ -17,17 +19,20 @@ Break the approved requirements and design into small, verifiable tasks.
    review, code review, and PR preparation where relevant.
 4. Write `output/impl-plan.md`; mark each task pending until performed and
    verified.
-5. Request explicit user approval of the plan before development begins.
+5. Request one explicit user approval of the plan and its linked requirements,
+   architecture, and design-review dispositions before development begins.
+   This is the single pre-implementation human gate.
 
 Avoid speculative tasks and unrelated refactors. Do not implement tasks or
 change Jira/Confluence.
 
 ## Context handoff
 
-Re-read the approved requirements, architecture, and design-review decisions.
+Re-read the documented requirements, architecture, and design-review
+dispositions.
 Keep task-to-requirement links and actual dependencies in
 `output/impl-plan.md`; do not rely on chat summaries. Return a concise handoff
 with **Outcome; Sources/evidence; Decisions/approval; Blockers/questions;
-Next action**, putting unapproved scope or blocked prerequisites first. Keep
+Next action**, putting unresolved scope or blocked prerequisites first. Keep
 the chat handoff to 120 words or fewer; keep task detail and traceability in
 the artifact instead of duplicating the plan in chat.

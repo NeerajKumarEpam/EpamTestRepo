@@ -1,10 +1,25 @@
 {
+  "version": 1,
   "hooks": {
-    "SessionStart": [
+    "preToolUse": [
+      {
+        "type": "command",
+        "command": "node .github/hooks/pre-tool-context.js",
+        "timeoutSec": 5
+      }
+    ],
+    "sessionStart": [
       {
         "type": "command",
         "command": "node .github/hooks/session-context.js",
-        "timeout": 5
+        "timeoutSec": 5
+      }
+    ],
+    "postToolUse": [
+      {
+        "type": "command",
+        "command": "node .github/hooks/post-tool-context.js",
+        "timeoutSec": 5
       }
     ]
   }
