@@ -57,3 +57,5 @@ Outputs:
 ## Troubleshooting
 - If FE cannot reach BE: confirm backend running on :3000 and Vite proxy is configured.
 - If sqlite errors: rerun `npm run migrate` from `task-tracker-lite`.
+- After pulling the task priority change (COD-16), run `npm run migrate` from `task-tracker-lite` before starting the backend or running the e2e suite. Neither `npm run test:e2e` nor the Playwright `webServer` runs migrations. Without it, create, update, and `?priority=High` filtering fail with a 500 `INTERNAL_ERROR`; the plain list may still load, without priority values. If migration `002_add_task_priority.sql` fails with a duplicate column error, the database was altered outside the migration runner: use a fresh database and do not hand-edit the database file.
+- The e2e tests delete all tasks in the database the backend uses. Set `SQLITE_DB_PATH` to an absolute path of a temporary database (for both `npm run migrate` and the test run) when your local data matters.
