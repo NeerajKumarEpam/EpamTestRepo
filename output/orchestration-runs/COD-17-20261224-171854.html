@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agentic SDLC Run Report - COD-17</title>
+  <style>
+    :root { --ink:#172338; --muted:#526179; --line:#cbd6e5; --paper:#f4f7fb; --card:#fff; --blue:#165dba; --green:#18764b; --amber:#8d5a00; --red:#b42318; }
+    * { box-sizing: border-box; }
+    body { margin:0; background:var(--paper); color:var(--ink); font:15px/1.55 "Segoe UI", Arial, sans-serif; }
+    .page { width:min(1180px, calc(100% - 32px)); margin:0 auto; padding:36px 0 56px; }
+    .hero, .card, .panel { border:1px solid var(--line); border-radius:20px; background:var(--card); box-shadow:0 12px 30px rgb(23 35 56 / 8%); }
+    .hero { padding:30px; background:linear-gradient(125deg,#102d54,#1765af); color:#fff; }
+    .hero p { max-width:780px; color:#e5f1ff; }
+    .chips { display:flex; flex-wrap:wrap; gap:10px; margin-top:18px; }
+    .chip { border-radius:999px; padding:6px 12px; background:rgb(255 255 255 / 16%); font-weight:700; }
+    h1,h2,h3,p { margin-top:0; }
+    h1 { margin-bottom:10px; font-size:clamp(2rem,5vw,3rem); line-height:1.1; }
+    h2 { margin:32px 0 12px; font-size:1.55rem; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:16px; }
+    .card, .panel { padding:18px; }
+    .label { color:var(--muted); font-size:.75rem; font-weight:800; letter-spacing:.08em; text-transform:uppercase; }
+    .agent { border-top:5px solid var(--blue); }
+    .support { border-top:5px solid var(--green); }
+    .gate { border-top:5px solid var(--amber); }
+    .blocked { border-top:5px solid var(--red); }
+    .diagram { overflow:hidden; padding:0; }
+    svg { display:block; width:100%; height:auto; padding:12px; }
+    table { width:100%; border-collapse:collapse; overflow:hidden; border-radius:12px; background:var(--card); }
+    th, td { padding:10px 12px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; }
+    th { background:#e9f2ff; }
+    a { color:var(--blue); }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="hero">
+      <p class="label">Agentic SDLC orchestration run</p>
+      <h1>COD-17 - Add labels to tasks</h1>
+      <p>The labels feature is implemented and verified: 30 e2e tests passed with 0 failed and 0 skipped. Gate 2 is approved and one local commit exists. The run is paused before push and PR creation, which are not authorized.</p>
+      <div class="chips">
+        <span class="chip">Run ID: COD-17-20261224-171854</span>
+        <span class="chip">Source: Jira COD-17 (epic COD-1)</span>
+        <span class="chip">Phase: PR preparation</span>
+        <span class="chip">Approval: gates 1 and 2 approved; push and PR not authorized</span>
+      </div>
+    </section>
+
+    <h2>Visual flow</h2>
+    <section class="panel diagram" aria-label="Orchestration pipeline diagram">
+      <svg viewBox="0 0 1040 260" role="img" aria-labelledby="flow-title">
+        <title id="flow-title">Agentic SDLC orchestration flow</title>
+        <defs>
+          <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#526179"></path>
+          </marker>
+        </defs>
+        <g fill="#fff" stroke="#b9c9dd" stroke-width="2">
+          <rect x="20" y="40" width="150" height="74" rx="16" fill="#e6f4ec" stroke="#18764b"></rect>
+          <rect x="220" y="40" width="150" height="74" rx="16" fill="#e6f4ec" stroke="#18764b"></rect>
+          <rect x="420" y="40" width="150" height="74" rx="16" fill="#e6f4ec" stroke="#18764b"></rect>
+          <rect x="620" y="40" width="150" height="74" rx="16" fill="#e6f4ec" stroke="#18764b"></rect>
+          <rect x="820" y="40" width="150" height="74" rx="16" fill="#e6f4ec" stroke="#18764b"></rect>
+          <rect x="220" y="164" width="150" height="58" rx="16" fill="#e6f4ec" stroke="#18764b"></rect>
+          <rect x="620" y="164" width="150" height="58" rx="16" fill="#fff1d6" stroke="#8d5a00" stroke-width="3"></rect>
+        </g>
+        <g stroke="#526179" stroke-width="2.4" marker-end="url(#arrow)">
+          <path d="M170 77 H212"></path>
+          <path d="M370 77 H412"></path>
+          <path d="M570 77 H612"></path>
+          <path d="M770 77 H812"></path>
+          <path d="M295 114 V154"></path>
+          <path d="M695 114 V154"></path>
+        </g>
+        <g font-family="Segoe UI, Arial" text-anchor="middle">
+          <text x="95" y="73" font-weight="800">Source</text>
+          <text x="95" y="96" fill="#18764b" font-size="13">COD-17 retrieved</text>
+          <text x="295" y="73" font-weight="800">Requirements</text>
+          <text x="295" y="96" fill="#18764b" font-size="13">done + plan written</text>
+          <text x="495" y="73" font-weight="800">Design</text>
+          <text x="495" y="96" fill="#18764b" font-size="13">architecture + review done</text>
+          <text x="695" y="73" font-weight="800">Build + verify</text>
+          <text x="695" y="96" fill="#18764b" font-size="13">30 e2e passed</text>
+          <text x="895" y="73" font-weight="800">PR draft</text>
+          <text x="895" y="96" fill="#18764b" font-size="13">drafted</text>
+          <text x="295" y="198" font-weight="800" fill="#18764b">Plan approval: given</text>
+          <text x="695" y="198" font-weight="800" fill="#8d5a00">PR approval: PENDING</text>
+        </g>
+      </svg>
+    </section>
+
+    <h2>Invoked agents and handoffs</h2>
+    <section class="grid">
+      <article class="card agent">
+        <p class="label">Agent</p>
+        <h3>sdlc-requirements</h3>
+        <p><strong>Performed:</strong> Read COD-17 and surveyed the app code. Recorded confirmed requirements, assumptions with defaults, and open questions.</p>
+        <p><strong>Output:</strong> output/requirements.md (FR-1 to FR-3, NFR-1, PC-1 to PC-4, Q-1 to Q-8).</p>
+        <p><strong>Next input:</strong> Design to the proposed defaults and settle the open questions.</p>
+      </article>
+      <article class="card agent">
+        <p class="label">Agent</p>
+        <h3>sdlc-architecture (2 runs)</h3>
+        <p><strong>Performed:</strong> Proposed a task_labels join table, limits of 30 characters and 10 labels, a label filter and GET /api/labels. Then revised it for DR-1 to DR-3.</p>
+        <p><strong>Output:</strong> output/architecture.md (D-1 to D-8).</p>
+        <p><strong>Next input:</strong> Review, then re-confirm the revision.</p>
+      </article>
+      <article class="card agent">
+        <p class="label">Agent</p>
+        <h3>sdlc-design-review (2 runs)</h3>
+        <p><strong>Performed:</strong> Raised DR-1 to DR-15 against the code. Re-checked the revision and added DR-16, with no further architecture change required.</p>
+        <p><strong>Output:</strong> output/design-review.md.</p>
+        <p><strong>Next input:</strong> Carry the plan-level findings into tasks.</p>
+      </article>
+      <article class="card agent">
+        <p class="label">Agent</p>
+        <h3>sdlc-implementation-plan</h3>
+        <p><strong>Performed:</strong> Ordered 14 tasks (IP-0 to IP-13) and 15 planned Playwright tests, with dispositions and 10 decisions for the human.</p>
+        <p><strong>Output:</strong> output/impl-plan.md (all tasks Pending).</p>
+        <p><strong>Next input:</strong> After approval, run sdlc-developer on the approved tasks only.</p>
+      </article>
+      <article class="card agent">
+        <p class="label">Agent</p>
+        <h3>sdlc-developer (2 runs)</h3>
+        <p><strong>Performed:</strong> Implemented IP-1 to IP-10: migration 003, backend, frontend, 15 new tests and a README line. Then fixed five review findings (F-1, F-2, F-6, F-9, F-11).</p>
+        <p><strong>Output:</strong> Five files under task-tracker-lite/.</p>
+        <p><strong>Next input:</strong> Read-only review, then independent verification.</p>
+      </article>
+      <article class="card agent">
+        <p class="label">Agent</p>
+        <h3>sdlc-code-review</h3>
+        <p><strong>Performed:</strong> Read-only review of the diff. No blockers. F-1 to F-11 were minor or nits.</p>
+        <p><strong>Output:</strong> output/code-review.md (written by the orchestrator).</p>
+        <p><strong>Next input:</strong> Fix F-1, F-2, F-6, F-9, F-11. Record F-3, F-4, F-5, F-8 as limitations.</p>
+      </article>
+      <article class="card agent">
+        <p class="label">Agent</p>
+        <h3>sdlc-verification</h3>
+        <p><strong>Performed:</strong> Reran migrate, syntax check, build and e2e on a temp DB, plus legacy-row and orphan-row checks. Found stale status text in two documents.</p>
+        <p><strong>Output:</strong> output/verification.md. E2E: 30 passed, 0 failed, 0 skipped.</p>
+        <p><strong>Next input:</strong> Documents fixed by the orchestrator and re-checked by grep. Proceed to the PR draft.</p>
+      </article>
+      <article class="card agent">
+        <p class="label">Agent</p>
+        <h3>sdlc-pr-preparer</h3>
+        <p><strong>Performed:</strong> Drafted the changelog and PR description from observed evidence only. Proposed a PR target.</p>
+        <p><strong>Output:</strong> output/changelog.md and output/pr-description.md.</p>
+        <p><strong>Next input:</strong> Human gate 2 on the exact target and draft.</p>
+      </article>
+    </section>
+
+    <h2>Decisions and blockers</h2>
+    <section class="grid">
+      <article class="card gate">
+        <p class="label">Human gate 1 - approved</p>
+        <p>The user replied "approve" on 2026-12-24 with all ten decisions at the recommended defaults. This is recorded in impl-plan.md.</p>
+      </article>
+      <article class="card gate">
+<p class="label">Human gate 2 - approved</p>
+        <p>The user approved the target (NeerajKumarEpam/EpamTestRepo, base main, head feature/neeraj/COD-17-task-labels) and the draft, and authorized branch and commit only. The local branch holds commit 24e3b94 with the five task-tracker-lite files. It is not pushed and no PR exists.</p>
+      </article>
+      <article class="card blocked">
+        <p class="label">Known limitations</p>
+        <p>Migration 003 must be run manually. Filter layout was not checked in a browser. Review items F-3, F-4, F-5 and F-8 are carried as limitations. A stale COD-16 session file was replaced for this run.</p>
+      </article>
+    </section>
+
+    <h2>Supporting parties</h2>
+    <section class="grid">
+      <article class="card support">
+        <p class="label">Hooks</p>
+        <p>Pre- and post-tool hooks add safety reminders to each tool call. They give no approval.</p>
+      </article>
+      <article class="card support">
+        <p class="label">Session storage</p>
+        <p>Run log has 19 events. active-session.json records COD-17 as committed locally with push pending, and checkpoint entries were appended. None of these are approvals.</p>
+      </article>
+      <article class="card support">
+        <p class="label">MCP/tool grants</p>
+        <p>Atlassian MCP was used read-only for COD-17. No Jira, Confluence or GitHub write has been made or authorized.</p>
+      </article>
+    </section>
+
+    <h2>Artifacts and evidence</h2>
+    <table>
+      <thead>
+        <tr><th>Artifact</th><th>Purpose</th><th>Status / evidence</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>output/requirements.md</td><td>Requirements and open questions</td><td>Written; reconciled by the orchestrator</td></tr>
+        <tr><td>output/architecture.md</td><td>Proposed design</td><td>Written and revised for DR-1 to DR-3</td></tr>
+        <tr><td>output/design-review.md</td><td>Findings and dispositions</td><td>Written and re-checked; 8 items for human confirmation</td></tr>
+        <tr><td>output/impl-plan.md</td><td>Ordered tasks and approval record</td><td>Approved 2026-12-24 (gate 1)</td></tr>
+        <tr><td>output/code-review.md</td><td>Review findings and re-review</td><td>No blockers; 5 findings fixed</td></tr>
+        <tr><td>output/verification.md</td><td>Observed test and check evidence</td><td>Application checks pass; docs fixed and re-checked</td></tr>
+        <tr><td>output/changelog.md, output/pr-description.md</td><td>PR draft</td><td>Drafted; approved at gate 2</td></tr>
+        <tr><td>Branch feature/neeraj/COD-17-task-labels</td><td>Local commit 24e3b94</td><td>Five files; not pushed; no PR</td></tr>
+        <tr><td>.claude/session/runs/COD-17-20261224-171854.jsonl</td><td>Sanitized runtime log</td><td>19 events</td></tr>
+      </tbody>
+    </table>
+  </main>
+</body>
+</html>

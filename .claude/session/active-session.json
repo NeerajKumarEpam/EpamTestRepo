@@ -1,30 +1,28 @@
 {
   "schemaVersion": 1,
   "currentPhase": "pr-preparation",
-  "source": "jira:COD-16",
-  "activeBranch": null,
-  "status": "blocked-pr-creation",
+  "source": "jira:COD-17",
+  "activeBranch": "feature/neeraj/COD-17-task-labels",
+  "status": "committed-locally-push-pending",
   "agentContext": {
-    "status": "blocked-pr-creation",
+    "status": "committed-locally-push-pending",
     "activeAgent": "agentic-sdlc",
-    "summary": "Branch feature/neeraj/COD-16-task-priority is pushed (one commit, six files). PR creation was approved by the user but failed twice with a 403 token-permission error; no PR exists.",
-    "nextAction": "User grants the token pull-request write permission or opens the PR from the pushed branch; then retry or confirm.",
-    "blockers": [
-      "GitHub token lacks permission to create pull requests (403)"
-    ],
+    "summary": "COD-17 (labels on tasks) is implemented and verified. Branch feature/neeraj/COD-17-task-labels has one local commit (five files). It is not pushed and no PR exists.",
+    "nextAction": "User decides whether to authorize push and PR creation.",
+    "blockers": [],
     "verification": {
       "verdict": "pass",
       "evidence": [
-        "e2e 15 passed 0 failed 0 skipped on temp DB",
+        "e2e 30 passed 0 failed 0 skipped on temp DB",
         "node --check, build:frontend, git diff --check exit 0",
-        "validate-claude-sdlc.js exit 0 after fixing session file"
+        "legacy-row labels [] and orphan rows 0",
+        "validate-claude-sdlc.js exit 0"
       ]
     },
     "approvalEvidence": [
-      "2026-12-22: user approved output/impl-plan.md (gate 1)",
-      "2026-12-22: user approved revised PR target and draft (gate 2) and authorized branch, commit, and push only; PR creation and merge not authorized",
-      "2026-12-22: user replied approve the PR draft after being asked about PR creation; attempts failed with 403"
+      "2026-12-24: user approved output/impl-plan.md (gate 1)",
+      "2026-12-24: user approved PR target and draft (gate 2) and authorized branch and commit only; push, PR creation, and merge not authorized"
     ],
-    "checkpointId": "COD-16-20261222-164423-pushed"
+    "checkpointId": "COD-17-20261224-171854-committed"
   }
 }

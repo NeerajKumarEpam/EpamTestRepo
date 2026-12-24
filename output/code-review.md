@@ -1,63 +1,64 @@
-# Code Review: COD-16 Set and filter tasks by priority
+# Code Review: COD-17 Add labels to tasks
 
 ## Status and scope
 
-**Status: Review complete (read-only, by reading code); F-1 to F-4 fixed and re-checked (see Re-review).** Written by the orchestrator from the `sdlc-code-review` result. No release blockers were found. Nothing was executed by the reviewer: `node --check`, build, and e2e were not run in this phase, so every runtime claim below is unverified until `output/verification.md`.
+**Status: Review complete (read-only, by code reading). No release blockers. F-1, F-2, F-6, F-9 and F-11 were fixed and re-checked (see Re-review). The rest are recorded as known limitations or optional.** Written by the orchestrator from the `sdlc-code-review` result. The reviewer ran no commands: `node --check`, the build, the migration and Playwright were blocked by its read-only guard. Every runtime claim is unverified until `output/verification.md`.
 
-- **Diff reviewed:** `git diff HEAD -- task-tracker-lite` plus untracked `backend/migrations/002_add_task_priority.sql`. Base HEAD `0d53407` with working-tree changes; nothing committed.
-- **Files:** `backend/migrations/002_add_task_priority.sql`, `backend/src/app.js`, `frontend/src/App.jsx`, `e2e/tests/tasks.spec.js`, `README.md`, `RUNBOOK_LOCAL_DEPLOY.md` (all under `task-tracker-lite/`).
-- **Compared against:** `output/requirements.md`, `output/impl-plan.md` (approved 2026-12-22; D-1a/D-1b = 400, D-3 = no CHECK), `.claude/rules/task-tracker-lite.md`.
-- **Excluded:** root `package.json` and `package-lock.json` changes pre-date this work. No dependency change exists under `task-tracker-lite/`.
-
-## Findings
-
-| ID | Severity | Location | Finding | Disposition |
-| --- | --- | --- | --- | --- |
-| F-1 | Medium (non-blocking) | `e2e/tests/tasks.spec.js` (priority + search test) | Search "Alpha" + High: the only search match is also High, so the test passes even if priority is ignored when searching. FR-5 AND with search is weakly tested. Fix: use a search term matching several tasks (for example "Task" with High), assert High rows visible first, then the Low row absent. | Fix |
-| F-2 | Low | `RUNBOOK_LOCAL_DEPLOY.md` new bullet | Claim "list/create/update fail with a generic 500" is probably wrong: the UI sends `priority=All` (no clause) and `SELECT *`, so the list should still load. Create, update, and `?priority=High` would 500. Fix wording; confirm during IP-8 on an unmigrated temp DB. | Fix |
-| F-3 | Low | `backend/src/app.js` GET handler | The "empty or All means no filter" rule is written twice (validation guard and `where` clause). Normalize once. Behavior is correct today. | Fix (small) |
-| F-4 | Low | `e2e/tests/tasks.spec.js` T-8 tests | Missing negative cases: `?priority[a]=b` (object), PUT with `null`/number priority, POST with explicit `Low`. | Fix |
-| F-5 | Info | `frontend/src/App.jsx` | Redundant `if (priority)` (state is never empty); empty-form literal duplicated; options array rebuilt each render. Filter select has no visible label (pre-existing, deferred by DR-10). | Accept, no change |
-| F-6 | Info | `app.js` PUT | Validation order is id (400), not found (404), title, then priority; a rejected priority changes nothing. A request with both an invalid title and priority reports the title error only. Matches DR-9.3. | Accept |
-
-## Checklist results
-
-- **Correctness:** Pass by reading. `NOT NULL DEFAULT 'Medium'` makes existing rows read Medium. POST defaults to Medium with an explicit bind. PUT keeps the stored value when omitted. GET ANDs priority with `q` and `status`.
-- **Security:** Pass. SQL is parameterized and `priority` is never interpolated. Strict, case-sensitive allow-list. Non-strings (array, object, null, number) get 400, not 500. The error does not echo the submitted value. No secrets, no database file edits.
-- **Error handling:** Pass. `{ error: { code, message, details } }` preserved; existing 404/500 paths unchanged; the UI shows a 400 through the existing `role="alert"` path.
-- **Test coverage:** Mostly pass. T-1..T-8c are present, positive-first assertions are valid (the table unmounts while loading), locators are exact and row-scoped, titles are collision-safe, no `updatedAt` assertions, and the four existing tests are unchanged. Gaps are F-1 and F-4. The legacy-row check is manual (IP-3) and unverified here.
-- **Accessibility:** Pass. Priority is cell text, with no color dependence; the form select has an `aria-label` and a visible label.
-- **Clarity/DRY:** Acceptable (F-3, F-5).
-- **Dependency safety:** Pass. PC-1 holds.
-- **Scope creep:** None found. No sorting, CHECK, index, runner, or `status` changes.
-
-## Per-requirement result (code and test review only; runtime unverified)
-
-| Requirement | Result |
-| --- | --- |
-| FR-1 | Pass (form select on create and edit; tests present) |
-| FR-2 | Pass by reading; legacy-row check manual and unverified |
-| FR-3 | Pass (text cell, tests assert cell text) |
-| FR-4 | Pass (filter select, All clears, API clause, test present) |
-| FR-5 | Pass with a weak spot (F-1) |
-| FR-6 | Pass on content; execution unverified until IP-8 |
-| NFR-1 | Pass |
-| NFR-2 | Pass by reading; runtime unverified |
-| PC-1..PC-4 | Pass |
+- **Diff reviewed:** `git diff -- task-tracker-lite` plus the untracked `backend/migrations/003_create_task_labels.sql`, read directly. Nothing is committed.
+- **Files:** `backend/migrations/003_create_task_labels.sql`, `backend/src/app.js`, `frontend/src/App.jsx`, `e2e/tests/tasks.spec.js`, `README.md` (all under `task-tracker-lite/`). The manifests and lock files are unmodified.
+- **Intent sources:** `output/impl-plan.md` (IP-2 to IP-10, T-1 to T-15), `output/requirements.md` (FR-1 to FR-3, NFR-1, PC-1 to PC-4), `output/architecture.md` (D-1 to D-8).
+- **Not an approval.** The two human gates are unchanged.
 
 ## Release blockers
 
-None found by reading. Conditions before release: IP-8 must run with observed results; F-1 to F-4 are fixed or knowingly accepted.
+None. There are no blocker or major findings. Release readiness was then checked in `output/verification.md`, where the application checks passed.
 
-## Re-review of fixes (orchestrator, 2026-12-22)
+## Checklist results
 
-- **F-1 fixed:** `tasks.spec.js` "priority filter combines with search and status filter" now searches "Task" (matches all three titles) with High; Alpha and Bravo are asserted visible first, then Charlie (Low) absent. Priority is now the only reason Charlie is excluded.
-- **F-3 fixed:** `app.js` GET computes `priorityFilter` once (null for undefined, empty, or `All`), validates it when non-null, and reuses it in the `where` clause.
-- **F-4 fixed:** tests now include `?priority[a]=b`, PUT with `Urgent`/`null`/`5`, and an explicit `Low` create.
-- **F-2:** runbook bullet reworded; `output/verification.md` observed that a pre-002 database lists (200, no priority) but create, update, and `?priority=High` return 500, and a brand-new unmigrated database returns 500 for everything. The wording is accurate for the pre-002 case and does not distinguish the two; accepted as is.
-- **Execution evidence:** the post-fix tree passed 15 of 15 Playwright tests, `node --check`, and the frontend build (`output/verification.md`).
-- **Result:** no open Medium or higher findings; no release blockers.
+| Area | Result |
+| --- | --- |
+| Correctness against FR-1 to FR-3, NFR-1, PC-1 to PC-4 | Met by code reading |
+| SQL injection and parameterization | Pass. Every value is bound with `?`. The only interpolated text is a fixed placeholder list. |
+| Validation and 400 shapes | Pass. Minor gap F-5. |
+| Transactions | Pass. `BEGIN IMMEDIATE`, guarded rollback, 404 on a concurrent delete. |
+| Migration | Pass by reading. One statement. |
+| Frontend state, filter reset, request ordering | Pass with minor items F-1 and F-2 |
+| Accessibility names and collisions | Pass. Nits F-9 and F-10. |
+| React rendering | Pass. Labels are text children only. |
+| Tests | Good coverage. Minor gaps in F-8. |
+| Dependencies | Pass. No manifest or lock-file change. |
+| Scope | Pass. Only planned files changed. |
+| Existing behavior preserved | Pass by reading. The 15 existing tests (14 in `tasks.spec.js`, 1 in `curd.spec.js`) are unchanged and no existing test indexes table cells. |
 
-## Approval and next action
+## Findings
 
-Review is not approval. No commit, push, PR, or external write is authorized by it. Next: PR preparation (local documents only).
+| ID | Severity | Location | Evidence and impact | Suggested fix | Disposition |
+| --- | --- | --- | --- | --- | --- |
+| F-1 | minor | `App.jsx:96-123`, `:217`, `:233` | `fetchTasks` has the `fetchSeq` guard, but `fetchLabels` has none. A slow older `/api/labels` response can overwrite newer options and wrongly reset or re-point the filter. | Add a `labelsSeq` ref counter and apply only the latest response. | Fix |
+| F-2 | minor | `App.jsx` `onLabelKeyDown`, `labelMsg` | The inline message lingers while the user edits the draft. | Call `setLabelMsg('')` in the draft input's `onChange`. | Fix |
+| F-3 | minor | `app.js:201-204`, `:95` | The task rows and the label hydration are two reads, not one snapshot. The plan accepts this risk. | Accept and record in the PR Known Limitations. | Known limitation |
+| F-4 | minor | `App.jsx` payload, `app.js` PUT | An edit save sends the full `labels` array (replace semantics, D-6), so it overwrites changes made by another client during the edit. | Design-accepted. Record in the PR Known Limitations. | Known limitation |
+| F-5 | minor | `app.js:43` | Some blank-looking characters (U+3164, U+2800) pass validation and render as an empty-looking chip. Not a security issue. DR-6 documents the limit. | Optional stricter rule, otherwise record as a limitation. | Known limitation |
+| F-6 | nit | `app.js:43` | The surrogate alternatives are redundant with `\p{Cs}`. | Use `/[\p{Cc}\p{Cf}\p{Cs}]/u`. | Fix |
+| F-7 | nit | `app.js`, `App.jsx:5-6` | The max-labels message is duplicated, and the limits are repeated on the client. | Extract a helper and add a pointer comment. | Optional, not fixed |
+| F-8 | minor | `e2e/tests/tasks.spec.js` | Untested paths: the hydration chunk loop (over 500 tasks), PUT with invalid labels on a missing id, a failed choices fetch, a server 400 through `role="alert"`. T-13 packs about 17 POST and 17 PUT cases into one test. | Optionally add a PUT 404 assertion and a `page.route` failure test. Splitting T-13 is optional. | Optional, noted as a limitation |
+| F-9 | nit | `App.jsx` `onLabelKeyDown` | `preventDefault()` runs before the `isComposing` check, and Safari's confirming Enter can add a label. | Also skip on `keyCode === 229` and move `preventDefault()` after the check. | Fix |
+| F-10 | nit | `App.jsx` labels group | The group name is announced twice. The `role="status"` message is a deliberate DR-10 choice. | Use `aria-labelledby`. | Optional, not fixed |
+| F-11 | nit | `app.js:149` | `class TaskGoneError` is declared inside `createApp()`. | Move it to module scope. | Fix |
+
+## Observations that are not findings
+
+- **Case rule:** `labelKey` is NFC, lowercase, NFC. Full case folding ("ß" against "SS") is unsupported, as documented in DR-6 and approval item 4.
+- **Layout:** The filter grid is `1fr 130px 110px 150px 100px 100px`. Search keeps about 318px of 948px by calculation. It was not checked in a browser.
+- **Tests:** No fixed sleeps. Positive assertions come before negative ones. Tests are order-independent because `beforeEach` clears tasks through the API. NFC and NFD forms and zero-width inputs are covered.
+- **Busy timeout:** The reviewer believes `node-sqlite3` defaults to a 1000 ms busy timeout. This is unverified.
+
+## Verdict
+
+No release blockers. The change matches FR-1 to FR-3, NFR-1 and PC-1 to PC-4 by code reading, and all SQL is parameterized. Fix F-1, F-2, F-6, F-9 and F-11, then run integrated verification (IP-11). F-3, F-4, F-5 and F-8 go into the PR Known Limitations. A failure in verification would change this verdict.
+
+## Re-review
+
+F-1, F-2, F-6, F-9 and F-11 are fixed. The orchestrator confirmed each change in `frontend/src/App.jsx` (`labelsSeq` guard, `setLabelMsg('')` on draft change, the `isComposing` and `keyCode === 229` check before `preventDefault`) and `backend/src/app.js` (`LABEL_FORBIDDEN_CHARS = /[\p{Cc}\p{Cf}\p{Cs}]/u`, `TaskGoneError` at module scope) by grep. The developer reported, from `task-tracker-lite/` on a temp DB: `node --check backend/src/app.js` OK, `npm run build:frontend` built, `npm run migrate` applied 001 to 003, and `npm run test:e2e` gave 30 passed, 0 failed, 0 skipped with fresh servers. These counts are agent-reported and are rerun independently in `output/verification.md`.
+
+F-3, F-4, F-5 and F-8 stay as known limitations for the PR draft. F-7 and F-10 are optional nits and were not fixed. No new findings were raised, and no re-review by a second reviewer agent was run for these small changes.

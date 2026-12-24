@@ -5,7 +5,7 @@ capstone. The seed story is
 [COD-15](https://neerajkumarepam.atlassian.net/browse/COD-15), linked to
 [epic COD-1](https://neerajkumarepam.atlassian.net/browse/COD-1).
 External tool setup for fetching the story and preparing a PR is described in
-the [GitHub Copilot MCP connection guide](../.github/skills/agentic-sdlc/references/tool-connections.md).
+the [Claude Code MCP connection guide](../.claude/skills/agentic-sdlc/references/tool-connections.md).
 
 The separate, additive parallel-story session/state manager scope is documented
 in [session-state-manager-requirements.md](./session-state-manager-requirements.md)
