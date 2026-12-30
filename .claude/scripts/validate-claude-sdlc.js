@@ -1,5 +1,6 @@
 const fs = require("node:fs");
 const path = require("node:path");
+const os = require("node:os");
 const { execFileSync, spawnSync } = require("node:child_process");
 
 const root = path.resolve(__dirname, "..", "..");
@@ -220,39 +221,207 @@ check(read(".claude/rules/sdlc-artifacts.md").includes("Reviewer Checklist")
 
 // Hooks and settings
 const settings = json(".claude/settings.json");
-const hookScripts = {
-  SessionStart: ["session-context.js", ["CLAUDE.md", ".claude/session/runs/", ".claude/session/README.md", "output/"]],
-  PreToolUse: ["pre-tool-context.js", ["CLAUDE.md", "visual HTML reports", "explicit user authorization"]],
-  PostToolUse: ["post-tool-context.js", ["output/", "visual HTML run reports", "observed results"]],
+const hookWiring = {
+  SessionStart: ["session-context.js", null],
+  UserPromptSubmit: ["plan-approval-recorder.js", null],
+  PreToolUse: ["pre-tool-guard.js", "^(Bash|Read|Edit|Write|mcp__.*)$"],
+  PostToolUse: ["post-tool-guard.js", "Bash|Edit|Write"],
 };
-for (const [event, [script, fragments]] of Object.entries(hookScripts)) {
+for (const [event, [script, matcher]] of Object.entries(hookWiring)) {
   const groups = settings.hooks && settings.hooks[event];
   const hook = Array.isArray(groups) && groups[0] && groups[0].hooks && groups[0].hooks[0];
   check(Array.isArray(groups) && groups.length === 1 && hook
     && hook.type === "command"
     && hook.command.includes(`.claude/hooks/${script}`)
-    && Number.isInteger(hook.timeout) && hook.timeout <= 5,
-  `settings.json: ${event} must run ${script} with a timeout of at most five seconds`);
-  const output = execFileSync(process.execPath, [`.claude/hooks/${script}`], {
-    cwd: root, encoding: "utf8", env: { ...process.env, GITHUB_ACTIONS: "" },
-  });
-  let parsed = {};
-  try {
-    parsed = JSON.parse(output);
-  } catch {
-    errors.push(`${script}: output is not JSON`);
-  }
-  const specific = parsed.hookSpecificOutput || {};
-  check(specific.hookEventName === event && typeof specific.additionalContext === "string",
-    `${script}: must emit hookSpecificOutput for ${event}`);
-  for (const fragment of fragments) {
-    check((specific.additionalContext || "").includes(fragment),
-      `${script}: additionalContext is missing ${fragment}`);
-  }
-  const ci = execFileSync(process.execPath, [`.claude/hooks/${script}`], {
-    cwd: root, encoding: "utf8", env: { ...process.env, GITHUB_ACTIONS: "true" },
-  });
-  check(ci === "", `${script}: must stay silent in GitHub Actions`);
+    && Number.isInteger(hook.timeout) && hook.timeout <= 5
+    && (matcher === null || groups[0].matcher === matcher),
+  `settings.json: ${event} must run ${script}${matcher ? ` for ${matcher}` : ""} with a timeout of at most five seconds`);
+}
+
+// SessionStart still injects context; it is the only hook that does.
+const sessionOutput = execFileSync(process.execPath, [".claude/hooks/session-context.js"], {
+  cwd: root, encoding: "utf8", env: { ...process.env, GITHUB_ACTIONS: "" },
+});
+let sessionParsed = {};
+try {
+  sessionParsed = JSON.parse(sessionOutput);
+} catch {
+  errors.push("session-context.js: output is not JSON");
+}
+const sessionSpecific = sessionParsed.hookSpecificOutput || {};
+check(sessionSpecific.hookEventName === "SessionStart"
+  && typeof sessionSpecific.additionalContext === "string",
+"session-context.js: must emit hookSpecificOutput for SessionStart");
+for (const fragment of ["CLAUDE.md", ".claude/session/runs/", ".claude/session/README.md", "output/"]) {
+  check((sessionSpecific.additionalContext || "").includes(fragment),
+    `session-context.js: additionalContext is missing ${fragment}`);
+}
+check(execFileSync(process.execPath, [".claude/hooks/session-context.js"], {
+  cwd: root, encoding: "utf8", env: { ...process.env, GITHUB_ACTIONS: "true" },
+}) === "", "session-context.js: must stay silent in GitHub Actions");
+
+// Guard hooks: behavioural tests against a throwaway fixture repository.
+const fixture = fs.mkdtempSync(path.join(os.tmpdir(), "sdlc-hooks-"));
+try {
+  const put = (rel, text) => {
+    const file = path.join(fixture, rel);
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, text);
+    return file;
+  };
+  const runHook = (script, payload, env = {}) => spawnSync(process.execPath,
+    [path.join(root, ".claude", "hooks", script)], {
+      cwd: fixture,
+      input: JSON.stringify({ cwd: fixture, ...payload }),
+      encoding: "utf8",
+      env: { ...process.env, CLAUDE_PROJECT_DIR: fixture, GITHUB_ACTIONS: "", SDLC_ALLOW_UNAPPROVED_EDITS: "", ...env },
+    });
+  const at = (rel) => path.join(fixture, rel);
+  const pre = (tool_name, tool_input, env) => runHook("pre-tool-guard.js", { tool_name, tool_input }, env);
+  const post = (tool_name, tool_input, env) => runHook("post-tool-guard.js", { tool_name, tool_input }, env);
+  const sh = (command, env) => pre("Bash", { command }, env);
+  const reply = (prompt, env) => runHook("plan-approval-recorder.js", { prompt }, env);
+  const stamp = at(".claude/session/plan-approval.json");
+  const pending = "- **Plan status:** Pending. Not approved.\n";
+  const approved = "- **Plan status:** Approved on 2026-12-24 (gate 1).\n";
+  const expectBlock = (label, result) => check(result.status === 2, `${label}: should be blocked`);
+  const expectAllow = (label, result) => check(result.status === 0 && result.stdout === "", `${label}: should be allowed silently`);
+  const expectAsk = (label, result) => check(result.status === 0 && result.stdout.includes('"permissionDecision":"ask"'), `${label}: should ask for confirmation`);
+
+  const migrations = "task-tracker-lite/backend/migrations/";
+  const app = "task-tracker-lite/backend/src/app.js";
+  put("output/impl-plan.md", pending);
+  put(`${migrations}001_create_tasks.sql`, "-- one\n");
+  put(`${migrations}002_add_priority.sql`, "-- two\n");
+  put(app, "export const app = 1;\n");
+  put("task-tracker-lite/package.json", "{}\n");
+  put(".claude/session/runs/a.jsonl", "{}\n");
+  spawnSync("git", ["init", "-q"], { cwd: fixture });
+  spawnSync("git", ["add", "."], { cwd: fixture });
+
+  // Plan gate: the plan text alone is not enough; the user's own "approve" reply must be recorded.
+  expectBlock("Pre: edit app code while the plan is pending", pre("Edit", { file_path: at(app) }));
+  expectAllow("Pre: SDLC_ALLOW_UNAPPROVED_EDITS override", pre("Edit", { file_path: at(app) }, { SDLC_ALLOW_UNAPPROVED_EDITS: "1" }));
+  expectAllow("Pre: edit an output artifact", pre("Write", { file_path: at("output/requirements.md") }));
+  put("output/impl-plan.md", approved);
+  expectBlock("Pre: plan text says Approved but no approval was recorded", pre("Edit", { file_path: at(app) }));
+  put("output/impl-plan.md", pending);
+  reply("looks good to me");
+  check(!fs.existsSync(stamp), "Recorder: a prompt that is not 'approve' must not record approval");
+  reply("approve");
+  check(fs.existsSync(stamp), "Recorder: 'approve' while the plan is pending must record approval");
+  put("output/impl-plan.md", "- **Plan status: APPROVED (gate 1) on 2026-12-24.** ok\n");
+  expectAllow("Pre: edit app code after recorded approval (header form)", pre("Edit", { file_path: at(app) }));
+  put("output/impl-plan.md", approved);
+  expectAllow("Pre: edit app code after recorded approval (record form)", pre("Edit", { file_path: at(app) }));
+  expectAllow("Pre: edit generated test results", pre("Write", { file_path: at("task-tracker-lite/e2e/test-results/x.txt") }));
+  fs.rmSync(stamp);
+  reply("approve");
+  check(!fs.existsSync(stamp), "Recorder: 'approve' after the plan is already Approved must not record approval");
+  put("output/impl-plan.md", pending);
+  reply("approve");
+  put("output/impl-plan.md", approved);
+  expectBlock("Pre: edit the approval record with a file tool", pre("Write", { file_path: stamp }));
+  expectBlock("Pre: write the approval record from the shell", sh("echo {} > .claude/session/plan-approval.json"));
+  put("output/impl-plan.md", pending);
+  post("Edit", { file_path: at("output/impl-plan.md") });
+  check(!fs.existsSync(stamp), "Post: a plan that is no longer Approved must drop the recorded approval");
+  put("output/impl-plan.md", approved);
+  expectBlock("Pre: flipping the plan back to Approved without a new reply", pre("Edit", { file_path: at(app) }));
+  put("output/impl-plan.md", pending);
+  reply("approve");
+  put("output/impl-plan.md", approved);
+
+  // Credentials, database, run logs (file tools)
+  expectBlock("Pre: read .env", pre("Read", { file_path: at(".env") }));
+  expectBlock("Pre: write .env.local", pre("Write", { file_path: at(".env.local") }));
+  expectAllow("Pre: read .env.example", pre("Read", { file_path: at(".env.example") }));
+  expectBlock("Pre: cat .env", sh("cat .env"));
+  expectBlock("Pre: type .env.local", sh("type task-tracker-lite/.env.local"));
+  expectAllow("Pre: cat .env.example", sh("cat .env.example"));
+  expectAllow("Pre: process.env in node -e", sh("node -e \"console.log(process.env.HOME)\""));
+  expectBlock("Pre: edit SQLite file", pre("Write", { file_path: at("task-tracker-lite/backend/data/task_tracker.sqlite") }));
+  expectBlock("Pre: edit run log", pre("Edit", { file_path: at(".claude/session/runs/a.jsonl") }));
+
+  // Shell writes get the same file checks
+  expectBlock("Pre: truncate existing run log", sh("echo {} > .claude/session/runs/a.jsonl"));
+  expectAllow("Pre: append to run log", sh("echo {} >> .claude/session/runs/a.jsonl"));
+  expectAllow("Pre: create new run log", sh("echo {} > .claude/session/runs/new.jsonl"));
+  expectAllow("Pre: tee -a to run log", sh("echo {} | tee -a .claude/session/runs/a.jsonl"));
+  expectBlock("Pre: tee without -a to existing run log", sh("echo {} | tee .claude/session/runs/a.jsonl"));
+  expectBlock("Pre: sed -i on run log", sh("sed -i 's/a/b/' .claude/session/runs/a.jsonl"));
+  expectBlock("Pre: mv run log", sh("mv .claude/session/runs/a.jsonl /tmp/a.jsonl"));
+  expectBlock("Pre: sed -i on committed migration", sh(`sed -i 's/one/two/' ${migrations}001_create_tasks.sql`));
+  expectBlock("Pre: redirect into SQLite file", sh("echo x > task-tracker-lite/backend/data/a.sqlite"));
+  expectBlock("Pre: rm SQLite file", sh("rm task-tracker-lite/backend/data/a.sqlite"));
+  expectBlock("Pre: skip a migration number via redirect", sh(`echo x > ${migrations}007_late.sql`));
+  expectAllow("Pre: next migration via redirect", sh(`echo x > ${migrations}003_labels.sql`));
+  expectAllow("Pre: sed -i on app code after recorded approval", sh(`sed -i 's/1/2/' ${app}`));
+  expectAllow("Pre: read-only sed on app code", sh(`sed -n 1,5p ${app}`));
+  expectAllow("Pre: copy app code out of the repo", sh(`cp ${app} /tmp/app.js`));
+  expectAllow("Pre: redirect into a generated test-results folder", sh("npm run test:e2e > task-tracker-lite/e2e/test-results/out.txt"));
+  expectAllow("Pre: write an output note from the shell", sh("echo hi > output/notes.md"));
+  put("output/impl-plan.md", pending);
+  fs.rmSync(stamp, { force: true });
+  expectBlock("Pre: sed -i on app code while the plan is pending", sh(`sed -i 's/1/2/' ${app}`));
+  expectBlock("Pre: redirect into app code while the plan is pending", sh("echo x > task-tracker-lite/backend/src/new.js"));
+  expectBlock("Pre: cd then sed -i while the plan is pending", sh("cd task-tracker-lite/backend && sed -i 's/1/2/' src/app.js"));
+  put("output/impl-plan.md", approved);
+  reply("approve");
+
+  // Migrations (file tools)
+  expectBlock("Pre: edit committed migration", pre("Edit", { file_path: at(`${migrations}001_create_tasks.sql`) }));
+  put("output/impl-plan.md", pending);
+  reply("approve");
+  put("output/impl-plan.md", approved);
+  expectAllow("Pre: add next migration", pre("Write", { file_path: at(`${migrations}003_create_labels.sql`) }));
+  expectBlock("Pre: skip a migration number", pre("Write", { file_path: at(`${migrations}005_create_labels.sql`) }));
+  expectBlock("Pre: reuse a migration number", pre("Write", { file_path: at(`${migrations}002_other.sql`) }));
+  expectBlock("Pre: badly named migration", pre("Write", { file_path: at(`${migrations}003_Create-Labels.sql`) }));
+
+  // Dependencies and MCP writes ask rather than block
+  expectAsk("Pre: edit package.json", pre("Edit", { file_path: at("task-tracker-lite/package.json") }));
+  expectAsk("Pre: npm install <package>", sh("cd task-tracker-lite && npm install lodash"));
+  expectAsk("Pre: npm i -D <package>", sh("npm i -D vitest"));
+  expectAllow("Pre: npm install without a package", sh("npm install"));
+  expectAllow("Pre: npm run install:all", sh("npm run install:all"));
+  expectAsk("Pre: MCP GitHub create", pre("mcp__github__create_issue", {}));
+  expectAsk("Pre: MCP Jira edit", pre("mcp__atlassian__editJiraIssue", {}));
+  expectAsk("Pre: MCP GitHub merge", pre("mcp__github__merge_pull_request", {}));
+  expectAllow("Pre: MCP Jira read", pre("mcp__atlassian__getJiraIssue", {}));
+  expectAllow("Pre: MCP pull request read", pre("mcp__github__pull_request_read", {}));
+  expectBlock("Pre: guard stays active when GITHUB_ACTIONS is empty", pre("Read", { file_path: at(".env") }));
+  check(pre("Read", { file_path: at(".env") }, { GITHUB_ACTIONS: "true" }).status === 0,
+    "pre-tool-guard.js: must stay silent in GitHub Actions");
+  put("output/impl-plan.md", pending);
+  fs.rmSync(stamp, { force: true });
+  check(reply("approve", { GITHUB_ACTIONS: "true" }).status === 0 && !fs.existsSync(stamp),
+    "plan-approval-recorder.js: must stay silent in GitHub Actions");
+
+  // PostToolUse: secrets, syntax, run log entries
+  const fakeToken = `ghp_${"a1B2".repeat(8)}`;
+  put("output/leak.md", `token = "${fakeToken}"\n`);
+  expectBlock("Post: written file with a token", post("Write", { file_path: at("output/leak.md") }));
+  put("output/clean.md", "No secrets here.\n");
+  expectAllow("Post: clean written file", post("Write", { file_path: at("output/clean.md") }));
+  put("task-tracker-lite/backend/src/bad.js", "const = ;\n");
+  expectBlock("Post: backend syntax error", post("Edit", { file_path: at("task-tracker-lite/backend/src/bad.js") }));
+  put("task-tracker-lite/backend/src/good.js", "export const ok = 1;\n");
+  expectAllow("Post: backend file that parses", post("Edit", { file_path: at("task-tracker-lite/backend/src/good.js") }));
+
+  const entry = Object.fromEntries(["timestamp", "runId", "source", "phase", "event", "actor", "summary", "inputs", "outputs", "next", "evidence"].map((key) => [key, "x"]));
+  const logCommand = { command: "echo '{}' >> .claude/session/runs/a.jsonl" };
+  put(".claude/session/runs/a.jsonl", `${JSON.stringify(entry)}\n`);
+  expectAllow("Post: complete run log entry", post("Bash", logCommand));
+  put(".claude/session/runs/a.jsonl", `${JSON.stringify(entry)}\n{"timestamp":"x"}\n`);
+  expectBlock("Post: incomplete run log entry", post("Bash", logCommand));
+  put(".claude/session/runs/a.jsonl", `${JSON.stringify(entry)}\nnot json\n`);
+  expectBlock("Post: run log entry that is not JSON", post("Bash", logCommand));
+  expectAllow("Post: Bash command that does not touch run logs", post("Bash", { command: "git status --short" }));
+  check(post("Write", { file_path: at("output/leak.md") }, { GITHUB_ACTIONS: "true" }).status === 0,
+    "post-tool-guard.js: must stay silent in GitHub Actions");
+} finally {
+  fs.rmSync(fixture, { recursive: true, force: true });
 }
 const ask = (settings.permissions && settings.permissions.ask) || [];
 for (const rule of [
@@ -338,5 +507,5 @@ if (errors.length > 0) {
   console.error(errors.map((error) => `ERROR: ${error}`).join("\n"));
   process.exitCode = 1;
 } else {
-  console.log(`PASS: ${specialists.length + 1} Claude agents with exact least-privilege tools and handoff contracts; read-only git guard; orchestrator and ${phaseSkills.length} phase skills; run-report template; path-scoped rules; SessionStart/PreToolUse/PostToolUse hooks and ask-permissions; .mcp.json; session continuity files; CLAUDE.md; self-containment from .github; whitespace check.`);
+  console.log(`PASS: ${specialists.length + 1} Claude agents with exact least-privilege tools and handoff contracts; read-only git guard; orchestrator and ${phaseSkills.length} phase skills; run-report template; path-scoped rules; SessionStart context hook; UserPromptSubmit approval recorder, PreToolUse and PostToolUse guard hooks (behavioural tests); ask-permissions; .mcp.json; session continuity files; CLAUDE.md; self-containment from .github; whitespace check.`);
 }

@@ -12,13 +12,24 @@
         ]
       }
     ],
-    "PreToolUse": [
+    "UserPromptSubmit": [
       {
-        "matcher": "Bash|mcp__.*",
         "hooks": [
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/pre-tool-context.js\"",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/plan-approval-recorder.js\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "^(Bash|Read|Edit|Write|mcp__.*)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/pre-tool-guard.js\"",
             "timeout": 5
           }
         ]
@@ -26,11 +37,11 @@
     ],
     "PostToolUse": [
       {
-        "matcher": "Bash|mcp__.*",
+        "matcher": "Bash|Edit|Write",
         "hooks": [
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/post-tool-context.js\"",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/post-tool-guard.js\"",
             "timeout": 5
           }
         ]

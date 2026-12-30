@@ -232,7 +232,7 @@ and `.claude/` (it does not read or depend on the Copilot files):
 - `.claude/skills/` has `/agentic-sdlc <Jira key | Confluence page | story path>`,
   the eight phase skills, the run-report template, and the tool connection guide.
 - `.claude/rules/`, `.claude/hooks/`, and `.claude/settings.json` hold the
-  path-scoped guidelines, context hooks, and confirmation prompts for commit,
+  path-scoped guidelines, guard hooks, and confirmation prompts for commit,
   push, PR creation, merge, and Jira/Confluence writes; `.mcp.json` registers
   the Atlassian and GitHub MCP servers.
 - `.claude/session/` holds continuity state and JSONL run logs; reports go to

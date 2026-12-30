@@ -12,6 +12,7 @@ human approval.
   active phase changes.
 - `checkpoint.md` is an append-only chronological handoff log. Add a new entry
   to correct or supersede earlier information; do not erase prior evidence.
+- `plan-approval.json` is written only by the `UserPromptSubmit` hook when the user replies `approve` while the plan is not yet approved. Agents cannot write it, and it is not a substitute for the approval record in `output/impl-plan.md`.
 - `runs/*.jsonl` stores one sanitized runtime log per orchestrator run. Each
   line is a compact JSON object for a run event, agent invocation/result,
   handoff, approval gate, validation result, blocker, or completion.
